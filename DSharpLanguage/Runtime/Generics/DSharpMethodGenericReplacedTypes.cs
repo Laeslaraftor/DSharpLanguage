@@ -1,0 +1,24 @@
+﻿using System.Diagnostics.CodeAnalysis;
+
+namespace DSharpLanguage.Runtime.Generics
+{
+    internal readonly struct DSharpMethodGenericReplacedTypes(IDSharpAssembly assembly, IDSharpMethodInfo methodInfo, IReadOnlyList<IDSharpType> newTypes)
+        : IDSharpGenericReplacedTypesProvider
+    {
+        public IDSharpAssembly CurrentAssembly { get; } = assembly;
+
+        public bool TryGetReplacedType(IDSharpType genericType, [NotNullWhen(true)] out IDSharpType? result)
+        {
+            var index = methodInfo.GenericParameters.IndexOf(genericType);
+
+            if (index >= 0 && index < newTypes.Count)
+            {
+                result = newTypes[index];
+                return true;
+            }
+
+            result = null;
+            return false;
+        }
+    }
+}

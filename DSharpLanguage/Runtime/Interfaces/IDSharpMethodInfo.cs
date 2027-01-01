@@ -1,0 +1,54 @@
+﻿using DSharpLanguage.Compiler.Builders;
+using DSharpLanguage.Runtime.Executor;
+
+namespace DSharpLanguage.Runtime
+{
+    /// <summary>
+    /// Interface of D# method
+    /// </summary>
+    public interface IDSharpMethodInfo : IDSharpMemberInfo, IDSharpCallableMember, IDSharpOverridableMember
+    {
+        /// <summary>
+        /// Type of method
+        /// </summary>
+        public DSharpMethodType MethodType { get; }
+        /// <summary>
+        /// Method that was overriden by current method
+        /// </summary>
+        public IDSharpMethodInfo? OverrideMethod { get; }
+        /// <summary>
+        /// Is method virtual. 
+        /// Virtual methods can be overriden and have a implementation
+        /// </summary>
+        public bool IsVirtual { get; }
+        /// <summary>
+        /// Is method abstract. Abstract methods contains only in abstract classed,
+        /// they can not have implementation
+        /// </summary>
+        public bool IsAbstract { get; }
+        /// <summary>
+        /// Is method sealed. Sealed methods can not be overriden
+        /// </summary>
+        public bool IsSealed { get; }
+        /// <summary>
+        /// Is method external. External methods requires provided handler at runtime by <see cref="IDSharpExternalMethodsProvider"/>
+        /// </summary>
+        public bool IsExtern { get; }
+        /// <summary>
+        /// Method bytecode
+        /// </summary>
+        public IDSharpMethodBytecode? Bytecode { get; }
+        /// <summary>
+        /// Method declarations that implemented by current method
+        /// </summary>
+        public IReadOnlyList<IDSharpMethodInfo> ImplementedMethods { get; }
+
+        /// <summary>
+        /// Get replaced members by specified generic parameters
+        /// </summary>
+        /// <param name="assemblyBuilder">Assembly builder for creating new generic types if need</param>
+        /// <param name="genericParameters">Calling generic parameters. This array should have same length to method generic parameters</param>
+        /// <returns>Replaced types by specified generic parameters</returns>
+        public Dictionary<IDSharpMemberInfo, IDSharpMemberInfo> GetReplacedTypesByGenericParameters(DSharpAssemblyBuilder assemblyBuilder, IDSharpType[] genericParameters);
+    }
+}

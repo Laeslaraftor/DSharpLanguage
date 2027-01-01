@@ -1,0 +1,47 @@
+using DSharpLanguage.Runtime.Executor.TypesInfo;
+using System.Runtime.CompilerServices;
+
+namespace DSharpLanguage.Runtime.Executor.Bytecode.Instructions
+{
+    /// <summary>
+    /// Executor of <see cref="DSharpBytecodeOperation.StartTrying"/> operation
+    /// </summary>
+    public unsafe class DSharpStartTryingInstructionExecutor : DSharpInstructionExecutor
+    {
+        #region Controls
+
+        public override void Execute(DSharpRuntimeInstruction* instruction, ref DSharpExecutionContext context)
+        {
+            InstanceExecute(instruction, ref context);
+        }
+
+        public override delegate*<DSharpRuntimeInstruction*, ref DSharpExecutionContext, void> GetExecutorPointer()
+        {
+            return &InstanceExecute;
+        }
+        public override int GetArgumentsCount(DSharpRuntimeInformationProvider typesProvider, UnmanagedStream* stream)
+        {
+            return 0;
+        }
+        public override void ReadArguments(DSharpRuntimeInformationProvider typesProvider, in DSharpInstructionArgumentsParseArgs args)
+        {
+        }
+
+        #endregion
+
+        #region Static
+
+        /// <summary>
+        /// Global instance of <see cref="DSharpBytecodeOperation.StartTrying"/> operation executor
+        /// </summary>
+        public static readonly DSharpStartTryingInstructionExecutor Instance = new();
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void InstanceExecute(DSharpRuntimeInstruction* instruction, ref DSharpExecutionContext context)
+        {
+            context.StartTryCatchFinally();
+        }
+
+        #endregion
+    }
+}

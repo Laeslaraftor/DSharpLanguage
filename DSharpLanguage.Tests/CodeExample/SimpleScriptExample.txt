@@ -1,0 +1,514 @@
+﻿namespace System 
+{
+	public struct Byte {}
+	public struct Int32 {}
+	public struct Decimal {}
+	public struct Single {}
+	public struct Void {}
+	public struct Double 
+	{
+		public int GetSquared(int power)
+		{
+			var result = this;
+			
+			for (int i = 0; i < power; i++)
+			{
+				result *= result;
+			}
+			
+			return result;
+		}
+	}
+	public class String : IEnumerable<char>
+	{
+		public String()
+		{
+			_chars = Array<char>.Empty;
+		}
+		public String(char[] chars)
+		{
+			_chars = new char[chars.Length];
+			Array<char>.Copy(chars, 0, _chars, 0, chars.Length);
+		}
+		
+		public int Length => _chars.Length;
+		public char this[int index] => _chars[index];
+		
+		private readonly char[] _chars;
+		
+		public IEnumerator<char> GetEnumerator()
+		{
+			return _chars.GetEnumerator();
+		}
+		
+		public static readonly string Empty = "";
+		
+		public static string operator +(string l, string r) => l;
+	}
+	public class Object
+	{
+		public extern Type GetType();
+		public virtual string ToString()
+		{
+			return GetType().Name;
+		}
+	}
+	public class Type 
+	{
+		public string Name { get; }
+		public Type DeclareType { get; }
+	}
+	public struct Boolean {}
+	public struct Char {}
+	public class Array<T> : IEnumerable<T>
+	{
+		public int Length { get; }
+		public T this[int index]
+		{
+			get => GetValue(index);
+			set => SetValue(index, value);
+		}
+		
+		private extern void SetValue(int index, T value);
+		private extern T GetValue(int index);
+		
+		public IEnumerator<T> GetEnumerator()
+		{
+			return new Enumerator(this);
+		}
+		
+		public static readonly T[] Empty = new T[0];
+		
+		public static void Copy(Array<T> source, int sourceIndex, Array<T> destination, int destinationIndex, int count)
+		{
+			for (int i = 0; i < count; i++)
+			{
+				destination[destinationIndex + i] = source[sourceIndex + i];
+			}
+		}
+		
+		private class Enumerator : IEnumerator<T>
+		{
+			public Enumerator(T[] items)
+			{
+				_items = items;
+			}
+			
+			public T Current { get; private set; }
+		
+			private readonly T[] _items;
+			private int _currentIndex;
+		
+			public bool MoveNext()
+			{
+				if (_items.Length == 0 ||
+					_currentIndex + 1 >= _items.Length)
+				{
+					return false;
+				}
+				
+				_currentIndex++;
+				Current = _items[_currentIndex];
+				
+				return true;
+			}
+			public void Reset()
+			{
+				_currentIndex = -1;
+				Current = null;
+			}
+		}
+	}
+	
+	public struct Color 
+	{
+		public Color(int r, int g, int b) 
+		{
+			R = r;
+			G = g;
+			B = b;
+		}
+		
+		public int R { get; }
+		public int G { get; }
+		public int B { get; }
+		
+		public static readonly Color Black = new Color(0, 0, 0);
+	}
+	
+	namespace Collections
+	{
+		public interface IEnumerable<T> : IEnumerable
+		{
+			public IEnumerator<T> GetEnumerator();
+		}
+		public interface IEnumerable
+		{
+			public IEnumerator GetEnumerator();
+		}
+		public interface IEnumerator<T> : IEnumerator
+		{
+			public T Current { get; }
+		}
+		public interface IEnumerator
+		{
+			public object Current { get; }
+			
+			public bool MoveNext();
+			public void Reset();
+		}
+	}
+	
+	public class SomeGeneric<T>
+	{
+		public SomeGeneric(T value)
+		{
+			Value = value;
+		}
+		
+		public T Value { get; }
+	}
+	
+	public class List<T> : IList<T>
+	{
+		public List()
+		{
+			_items = new T[4];
+			Capacity = 4;
+		}
+		
+		public int Count { get; private set; }
+		public int Capacity { get; private set; }
+		public T this[int index]
+		{
+			get => _items[index];
+			set => _items[index] = value;
+		}		
+		
+		private T[] _items;
+		
+		public int IndexOf(T item)
+		{
+			for (int i = 0; i < Count; i++)
+			{
+				if (_items[i] == item)
+				{
+					return i;
+				}
+			}
+			
+			return -1;
+		}
+		public bool Contains(T item) => IndexOf(item) != -1;
+		public void Insert(int index, T item)
+		{
+			if (index >= Count)
+			{
+				Add(item);
+				return;
+			}
+			
+			ExpandIfNeed();
+			bool isAdded = false;
+			
+			for (int i = Count - 1; i >= 0; i--)
+			{
+				_items[i + 1] = _items[i];
+				
+				if (i == index)
+				{
+					_items[i] = item;
+					break;
+				}
+			}
+			
+			Count++;
+		}
+		public void Add(T item)
+		{
+			ExpandIfNeed();
+			
+			_items[Count] = item;
+			Count++;
+		}
+		public bool Remove(T item)
+		{
+			if (Count == 0)
+			{
+				return false;
+			}
+			
+			bool isRemoved = false;
+			
+			for (int i = 0; i < Count; i++)
+			{
+				T currentItem = _items[i];
+				
+				if (isRemoved)
+				{
+					_items[i - 1] = currentItem;
+					continue;
+				}
+				if (currentItem == item)
+				{
+					isRemoved = true;
+				}
+			}
+			
+			if (isRemoved)
+			{
+				Count--;
+			}
+			
+			return isRemoved;
+		}
+		public void Clear()
+		{
+			if (Count == 0)
+			{
+				return;
+			}
+			
+			for (int i = 0; i < Count; i++)
+			{
+				_items[i] = null;
+			}
+			
+			Count = 0;
+		}
+		
+		public IEnumerator<T> GetEnumerator()
+		{
+			return new ListEnumerator<T>(this);
+		}
+		
+		private void ExpandIfNeed()
+		{
+			if (Count + 1 > Capacity)
+			{
+				Expand();
+			}
+		}
+		private void Expand()
+		{
+			Capacity *= 2;
+			T[] newItems = new T[Capacity];
+			Array<T>.Copy(_items, 0, newItems, 0, _items.Length);			
+			_items = newItems;
+		}
+	}
+	public class ListEnumerator<T> : IEnumerator<T>
+	{
+		public Enumerator(IList<T> list)
+		{
+			_list = list;
+		}
+		
+		public T Current { get; private set; }
+		
+		private readonly IList<T> _list;
+		private int _currentIndex;
+		
+		public bool MoveNext()
+		{
+			if (_list.Count == 0 ||
+				_currentIndex + 1 >= _list.Count)
+			{
+				return false;
+			}
+			
+			_currentIndex++;
+			Current = _list[_currentIndex];
+			
+			return true;
+		}
+		public void Reset()
+		{
+			_currentIndex = -1;
+			Current = null;
+		}
+	}
+	public interface IList<T> : IEnumerable<T>
+	{
+		public int Count { get; }
+		public int Capacity { get; }
+		public T this[int index] { get; set; }
+		
+		public int IndexOf(T item);
+		public bool Contains(T item);
+		public void Add(T item);
+		public void Insert(int index, T item);
+		public bool Remove(T item);
+		public void Clear();
+	}
+	public struct KeyValuePair<TKey, TValue>
+	{
+		public KeyValuePair(TKey key, TValue value)
+		{
+			Key = key;
+			Value = value;
+		}
+		
+		public TKey Key { get; }
+		public TValue Value { get; }
+	}
+	public class Dictionary<TKey, TValue>
+	{
+		private readonly List<KeyValuePair<TKey, TValue>> _values = new();
+		
+		
+		public bool ContainsKey(TKey key)
+		{
+			foreach (var pair in _values)
+			{
+				if (pair.Key == key)
+				{
+					return true;
+				}
+			}
+			
+			return false;
+		}
+		
+	}
+	public class Exception
+	{
+		public Exception()
+		{
+		}
+		public Exception(string message)
+		{
+			Message = message;
+		}
+		public Exception(string message, Exception innerException) 
+		{
+			InnerException = innerException;
+		}	
+		
+		public string Message { get; }
+		public Exception InnerException { get; }
+	}
+	public class NotImplementedException : Exception
+	{
+	}
+	public class Console
+	{
+		public static extern void WriteLine(string text);
+		public static extern string ReadLine();
+	}
+	namespace Threading
+	{
+		public class Thread
+		{
+			~Thread() 
+			{
+			}
+			
+			public void Start()
+			{
+				throw new NotImplementedException();
+			}
+			
+			int someint = 0;
+			Thread instance;
+
+			void Increment()
+			{
+				instance.someint++;
+			}
+		}
+	}
+}
+
+using System;
+using System.Collections;
+
+string guideText = "awdawd";
+
+string repeat(string str, int count) 
+{
+	string result = string.Empty;
+	
+	for (int i = 0; i < count; i++) 
+	{
+		result += str;
+	}
+	
+	return result;
+}
+Color getTextColor(string text)
+{
+	if (text.Length < 3)
+	{
+		return Color.Black;
+	}
+	
+	int[] channels = new int[3];
+	int charsPerChannel = text.Length / 3;	
+
+	for (int channel = 0; channel < channels.Length; channel++) 
+	{
+		for (int i = channel; i < charsPerChannel; i++)
+		{
+			channels[channel] += text[i + channel * charsPerChannel];
+		}
+		
+		channels[channel] /= charsPerChannel;
+	}
+	
+	return new Color(channels[0], channels[1], channels[2]);
+}
+int getintNameType() 
+{
+	int value = 10;
+	return value.GetType().Name.GetType().Name.Length;
+}
+string getGenericValue()
+{
+	SomeGeneric<string> instance = new("test value");
+	return instance.Value;
+}
+int sum(int count)
+{
+	int result = 0;
+	int i = 0;
+	
+	while (i < count)
+	{
+		result += i++;
+	}
+	
+	return result;
+}
+string[] getLines()
+{
+	return new string[] { "Text 1", "Text 2" };
+}
+void foreachTest()
+{
+	foreach (var line in guideText)
+	{
+		Console.WriteLine(line.ToString());
+		await Console.ReadLine();
+	}
+}
+
+
+/*
+Надо сделать:
+1. Деструктор (готово)
+2. Исправить вложенные namespace (готово)
+3. Вызов полей и методов из базового класса (base.Property, base.Method()) (готово)
+4. Индексаторы (this[]) (готово)
+5. Заменить опкоды свойств на вызовы геттеров и сеттеров (готово)
+6. Проверка на правильные наследования: классы от классов, структуры от структур (готово)
+7. try, catch, finally
+8. using для IDisposable
+9. Проработка реализации абстрактных классов
+10. Делегаты, анонимные делегаты и лямбда-выражения
+11. Базовый конструктор
+12. Явные преобразования, as, is
+13. Пользовательские операторы: implicit, explicit, +, -, *, /, ==, !=, >, >=, <, <=, ++, -- (готово)
+14. Методы расширения
+15. События
+*/

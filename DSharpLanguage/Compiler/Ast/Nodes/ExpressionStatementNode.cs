@@ -1,0 +1,30 @@
+﻿using DSharpLanguage.Compiler.Lexer;
+
+namespace DSharpLanguage.Compiler.Ast.Nodes
+{
+    /// <summary>
+    /// Statement that references to expression
+    /// </summary>
+    /// <param name="token">Token that represents expression</param>
+    public partial class ExpressionStatementNode(DSharpToken token) : StatementNode(token)
+    {
+        /// <summary>
+        /// Referenced expression
+        /// </summary>
+        public ExpressionNode? Expression { get; set; }
+
+        #region Controls
+
+        public override string ToString()
+        {
+            if (Expression == null)
+            {
+                return base.ToString();
+            }
+
+            return $"Expression statement: {Expression}";
+        }
+
+        #endregion
+    }
+}

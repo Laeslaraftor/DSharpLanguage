@@ -1,0 +1,19 @@
+﻿using DSharpLanguage.Runtime.Executor.TypesInfo;
+
+namespace DSharpLanguage.Runtime.Executor.Bytecode.Instructions
+{
+    /// <summary>
+    /// Base class of math instruction that takes last 2 numbers from stack,
+    /// performs math operation and add result to stack
+    /// </summary>
+    public unsafe abstract class DSharpMathInstructionExecutor : DSharpInstructionExecutor
+    {
+        public override int GetArgumentsCount(DSharpRuntimeInformationProvider typesProvider, UnmanagedStream* stream)
+        {
+            return 0;
+        }
+        public override void ReadArguments(DSharpRuntimeInformationProvider typesProvider, in DSharpInstructionArgumentsParseArgs args)
+        {
+        }
+    }
+}

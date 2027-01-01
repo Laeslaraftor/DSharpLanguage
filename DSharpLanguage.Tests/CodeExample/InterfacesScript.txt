@@ -1,0 +1,22 @@
+﻿namespace System
+{
+	public struct Byte {}
+	public struct Int32 {}
+	public struct Decimal {}
+	public struct Single {}
+	public struct Double {}
+	public class String {}
+	public struct Void {}
+	public class Object {}
+}
+
+public interface IExample
+{
+	public string Value { get; }
+}
+
+
+public class ExampleImplementation : IExample
+{
+	public string Value { get; }
+}

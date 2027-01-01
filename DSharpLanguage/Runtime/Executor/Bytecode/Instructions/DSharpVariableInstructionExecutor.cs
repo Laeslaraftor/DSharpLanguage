@@ -1,0 +1,20 @@
+﻿using DSharpLanguage.Runtime.Executor.TypesInfo;
+
+namespace DSharpLanguage.Runtime.Executor.Bytecode.Instructions
+{
+    /// <summary>
+    /// Base class of all instruction executors that accepts variable index as first argument
+    /// </summary>
+    public unsafe abstract class DSharpVariableInstructionExecutor : DSharpInstructionExecutor
+    {
+        public override int GetArgumentsCount(DSharpRuntimeInformationProvider typesProvider, UnmanagedStream* stream)
+        {
+            stream->Read<uint>();
+            return 1;
+        }
+        public override void ReadArguments(DSharpRuntimeInformationProvider typesProvider, in DSharpInstructionArgumentsParseArgs args)
+        {
+            args.Arguments[0] = (int)args.Stream->Read<uint>();
+        }
+    }
+}

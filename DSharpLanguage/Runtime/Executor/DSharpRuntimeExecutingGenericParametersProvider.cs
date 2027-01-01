@@ -1,0 +1,32 @@
+﻿using DSharpLanguage.Runtime.Executor.TypesInfo;
+using DSharpLanguage.Runtime.Generics;
+using System.Diagnostics.CodeAnalysis;
+
+namespace DSharpLanguage.Runtime.Executor
+{
+    internal unsafe readonly struct DSharpRuntimeExecutingGenericParametersProvider(DSharpRuntimeInformationProvider typesProvider, DSharpRuntimeMethodInfo* methodInfo, UnmanagedArray<Pointer<DSharpRuntimeTypeInfo>> genericParameters)
+        : IDSharpGenericReplacedTypesProvider
+    {
+        public IDSharpAssembly CurrentAssembly { get; } = typesProvider.Assembly;
+
+        private readonly UnmanagedArray<Pointer<DSharpRuntimeTypeInfo>> _methodGenericTypes = methodInfo->GenericTypes.Cast<Pointer<DSharpRuntimeTypeInfo>>();
+
+        public bool TryGetReplacedType(IDSharpType genericType, [NotNullWhen(true)] out IDSharpType? result)
+        {
+            var genericTypes = _methodGenericTypes;
+            var currentMetadataToken = genericType.MetadataToken;
+
+            for (int i = 0; i < genericTypes.Length; i++)
+            {
+                if (genericTypes[i].AsPointer()->MetadataToken == currentMetadataToken)
+                {
+                    result = (IDSharpType)typesProvider.GetManagedMember(genericParameters[i]);
+                    return true;
+                }
+            }
+
+            result = null;
+            return false;
+        }
+    }
+}

@@ -1,0 +1,63 @@
+﻿void TestCaptures(int argValue)
+    {
+        void Increment()
+        {
+            argValue++;
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("==== Captures ====");
+        Console.WriteLine();
+
+        Console.WriteLine("Start arg: " + argValue);
+
+        Increment();
+
+        argValue++;
+
+        foreach (var value in TestIterationMethod(50, 60))
+        {
+            void PrintCurrentValue()
+            {
+                Console.WriteLine("Current value: " + value);
+            }
+
+            PrintCurrentValue();
+        }
+
+        Console.WriteLine("End arg: " + argValue);
+
+        Console.WriteLine();
+        Console.WriteLine("==================");
+        Console.WriteLine();
+    }
+
+/*
+void SomeFunction(string arg)
+{
+	int variable = 0;
+	bool isEnabled = false;
+	
+	if (isEnabled)
+	{
+		variable = 0;
+	}
+	
+	void Increment() 
+	{
+		string text = string.Empty;
+		
+		void Debug()
+		{
+			text += "value";
+		}
+	}
+	void Reset() 
+	{
+		variable = 0;
+		isEnabled = false;
+	}
+	
+	isEnabled = false;
+}
+*/

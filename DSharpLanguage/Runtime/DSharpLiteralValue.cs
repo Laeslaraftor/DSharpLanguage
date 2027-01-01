@@ -1,0 +1,787 @@
+﻿using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Numerics;
+using System.Runtime.CompilerServices;
+
+namespace DSharpLanguage.Runtime
+{
+    /// <summary>
+    /// Literal value of D#
+    /// </summary>
+    public struct DSharpLiteralValue : IEquatable<DSharpLiteralValue>
+    {
+        /// <summary>
+        /// Create literal value based on string
+        /// </summary>
+        /// <param name="text">String as value literal value</param>
+        public DSharpLiteralValue(string? text)
+        {
+            _stringValue = text;
+            Type = text != null ? DSharpLiteralType.String : DSharpLiteralType.Null;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(int number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.Int;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(uint number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.UInt;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(long number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.Long;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(ulong number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.ULong;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(short number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.Short;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(ushort number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.UShort;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(byte number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.Byte;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(sbyte number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.SByte;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(nint number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.NInt;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(nuint number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.NUInt;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(float number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.Float;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(double number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.Double;
+        }
+        /// <summary>
+        /// Create literal value based on number
+        /// </summary>
+        /// <param name="text">Number as value literal value</param>
+        public DSharpLiteralValue(decimal number)
+        {
+            _numberValue = number;
+            Type = DSharpLiteralType.Decimal;
+        }
+        /// <summary>
+        /// Create literal value based on boolean
+        /// </summary>
+        /// <param name="text">Boolean as value literal value</param>
+        public DSharpLiteralValue(bool boolean)
+        {
+            _numberValue = boolean;
+            Type = DSharpLiteralType.Bool;
+        }
+        /// <summary>
+        /// Create literal value based on char
+        /// </summary>
+        /// <param name="text">Char as value literal value</param>
+        public DSharpLiteralValue(char character)
+        {
+            _numberValue = character;
+            Type = DSharpLiteralType.Char;
+        }
+        /// <summary>
+        /// Create literal value based on D# number
+        /// </summary>
+        /// <param name="number">D# number as value literal value</param>
+        public DSharpLiteralValue(DSharpNumber number)
+        {
+            _numberValue = number;
+            Type = number.Type;
+        }
+
+        /// <summary>
+        /// Type of literal value
+        /// </summary>
+        public DSharpLiteralType Type { get; private set; } = DSharpLiteralType.Null;
+        /// <summary>
+        /// Is literal value empty
+        /// </summary>
+        public readonly bool IsNull => _stringValue == null && _numberValue == null;
+        /// <summary>
+        /// Is literal value string
+        /// </summary>
+        public readonly bool IsString => _stringValue != null;
+        /// <summary>
+        /// Is literal value number
+        /// </summary>
+        public readonly bool IsNumber => _numberValue != null;
+        /// <summary>
+        /// Is literal value boolean
+        /// </summary>
+        public readonly bool IsBool => _numberValue != null && Type == DSharpLiteralType.Bool;
+        /// <summary>
+        /// Is literal value char
+        /// </summary>
+        public readonly bool IsChar => _numberValue != null && Type == DSharpLiteralType.Char;
+
+        private readonly string? _stringValue;
+        private DSharpNumber? _numberValue;
+
+        #region Controls
+
+        /// <summary>
+        /// Get string value of this literal value
+        /// </summary>
+        /// <returns>String value</returns>
+        /// <exception cref="InvalidCastException">Literal value is not a string</exception>
+        public readonly string AsString() => _stringValue ?? throw new InvalidCastException("Literal value is not a string");
+        /// <summary>
+        /// Get number value of this literal value
+        /// </summary>
+        /// <returns>Number value</returns>
+        /// <exception cref="InvalidCastException">Literal value is not a number</exception>
+        public readonly object AsNumber() => _numberValue ?? throw new InvalidCastException("Literal value is not a number");
+        /// <summary>
+        /// Get number value of this literal value
+        /// </summary>
+        /// <returns>Number value</returns>
+        /// <exception cref="InvalidCastException">Literal value is not a number</exception>
+        public readonly T AsNumber<T>() where T : unmanaged
+        {
+            if (_numberValue == null)
+            {
+                throw new InvalidCastException("Literal value is not a number");
+            }
+
+            return _numberValue.Value.Convert<T>();
+        }
+        /// <summary>
+        /// Get number value of this literal value
+        /// </summary>
+        /// <returns>Number value</returns>
+        /// <exception cref="InvalidCastException">Literal value is not a number</exception>
+        public readonly DSharpNumber AsDSharpNumber() => _numberValue ?? throw new InvalidCastException("Literal value is not a number");
+        /// <summary>
+        /// Get boolean value of this literal value
+        /// </summary>
+        /// <returns>Boolean value</returns>
+        /// <exception cref="InvalidCastException">Literal value is not a boolean</exception>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public readonly bool AsBool() => AsNumber<bool>();
+        /// <summary>
+        /// Get boolean value of this literal value
+        /// </summary>
+        /// <returns>Boolean value</returns>
+        /// <exception cref="InvalidCastException">Literal value is not a boolean</exception>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public readonly char AsChar() => AsNumber<char>();
+
+        /// <summary>
+        /// Write literal value to stream
+        /// </summary>
+        /// <param name="stream">Stream to writing value</param>
+        public readonly void Write(DSharpStream stream)
+        {
+            stream.WriteByte((byte)Type);
+
+            if (Parsers.TryGetValue(Type, out var parser))
+            {
+                parser.Write(stream, this);
+                return;
+            }
+
+            throw new InvalidOperationException($"Unable to write literal value \"{this}\" with unknown type: {Type}");
+        }
+
+        /// <summary>
+        /// <inheritdoc/>
+        /// </summary>
+        /// <returns><inheritdoc/></returns>
+        public readonly override string ToString()
+        {
+            return _stringValue ?? _numberValue?.ToString() ?? NullString;
+        }
+        /// <summary>
+        /// <inheritdoc/>
+        /// </summary>
+        /// <returns><inheritdoc/></returns>
+        public readonly override int GetHashCode()
+        {
+            return HashCode.Combine(_stringValue, _numberValue);
+        }
+        /// <summary>
+        /// <inheritdoc/>
+        /// </summary>
+        /// <param name="obj"><inheritdoc/></param>
+        /// <returns><inheritdoc/></returns>
+        public readonly override bool Equals(object? obj)
+        {
+            return obj is DSharpLiteralValue other &&
+                   Equals(other);
+        }
+        /// <summary>
+        /// <inheritdoc/>
+        /// </summary>
+        /// <param name="other"><inheritdoc/></param>
+        /// <returns><inheritdoc/></returns>
+        public readonly bool Equals(DSharpLiteralValue other)
+        {
+            return ToString() == other.ToString();
+        }
+
+        #endregion
+
+        #region Operators
+
+        public static bool operator ==(DSharpLiteralValue l, DSharpLiteralValue r) => l.Equals(r);
+        public static bool operator !=(DSharpLiteralValue l, DSharpLiteralValue r) => !l.Equals(r);
+
+        public static implicit operator DSharpLiteralValue(string? text) => new(text);
+        public static implicit operator DSharpLiteralValue(double number) => new(number);
+        public static implicit operator DSharpLiteralValue(int number) => new(number);
+        public static implicit operator DSharpLiteralValue(uint number) => new(number);
+        public static implicit operator DSharpLiteralValue(long number) => new(number);
+        public static implicit operator DSharpLiteralValue(ulong number) => new(number);
+        public static implicit operator DSharpLiteralValue(short number) => new(number);
+        public static implicit operator DSharpLiteralValue(ushort number) => new(number);
+        public static implicit operator DSharpLiteralValue(byte number) => new(number);
+        public static implicit operator DSharpLiteralValue(sbyte number) => new(number);
+        public static implicit operator DSharpLiteralValue(nint number) => new(number);
+        public static implicit operator DSharpLiteralValue(nuint number) => new(number);
+        public static implicit operator DSharpLiteralValue(float number) => new(number);
+        public static implicit operator DSharpLiteralValue(decimal number) => new(number);
+        public static implicit operator DSharpLiteralValue(bool boolean) => new(boolean);
+        public static implicit operator DSharpLiteralValue(char character) => new(character);
+        public static implicit operator DSharpLiteralValue(DSharpNumber number) => new(number);
+
+        #endregion
+
+        #region Constants
+
+        /// <summary>
+        /// Null text
+        /// </summary>
+        public const string NullString = "null";
+
+        #endregion
+
+        #region Static
+
+        /// <summary>
+        /// Null literal value
+        /// </summary>
+        public static readonly DSharpLiteralValue Null = new();
+        /// <summary>
+        /// Parsers for all available literal values
+        /// </summary>
+        public static ReadOnlyDictionary<DSharpLiteralType, DSharpLiteralValueParser> Parsers
+        {
+            get
+            {
+                if (field == null)
+                {
+                    Dictionary<DSharpLiteralType, DSharpLiteralValueParser> parsers = new()
+                    {
+                        { DSharpLiteralType.Null, new(s => Null, (s, v) => { }) },
+                        { DSharpLiteralType.Bool, new(s => s.Read<bool>(), (s, v) => s.Write(v.AsBool())) },
+                        { DSharpLiteralType.Char, new(s => s.Read<char>(), (s, v) => s.Write(v.AsChar())) },
+                        { DSharpLiteralType.String, new(s => s.ReadString(), (s, v) => s.WriteString(v.AsString())) },
+                        { DSharpLiteralType.Byte, new(s => (byte)s.ReadByte(), (s, v) => s.WriteByte(v.AsNumber<byte>())) },
+                        { DSharpLiteralType.SByte, new(s => s.Read<sbyte>(), (s, v) => s.Write(v.AsNumber<sbyte>())) },
+                        { DSharpLiteralType.Short, new(s => s.Read<short>(), (s, v) => s.Write(v.AsNumber<short>())) },
+                        { DSharpLiteralType.UShort, new(s => s.Read<ushort>(), (s, v) => s.Write(v.AsNumber<ushort>())) },
+                        { DSharpLiteralType.Int, new(s => s.Read<int>(), (s, v) => s.Write(v.AsNumber<int>())) },
+                        { DSharpLiteralType.UInt, new(s => s.Read<uint>(), (s, v) => s.Write(v.AsNumber<uint>())) },
+                        { DSharpLiteralType.Long, new(s => s.Read<long>(), (s, v) => s.Write(v.AsNumber<long>())) },
+                        { DSharpLiteralType.ULong, new(s => s.Read<ulong>(), (s, v) => s.Write(v.AsNumber<ulong>())) },
+                        { DSharpLiteralType.NInt, new(s => s.Read<nint>(), (s, v) => s.Write(v.AsNumber<nint>())) },
+                        { DSharpLiteralType.NUInt, new(s => s.Read<nuint>(), (s, v) => s.Write(v.AsNumber<nuint>())) },
+                        { DSharpLiteralType.Float, new(s => s.Read<float>(), (s, v) => s.Write(v.AsNumber<float>())) },
+                        { DSharpLiteralType.Double, new(s => s.Read<double>(), (s, v) => s.Write(v.AsNumber<double>())) },
+                        { DSharpLiteralType.Decimal, new(s => s.Read<decimal>(), (s, v) => s.Write(v.AsNumber<decimal>())) }
+                    };
+                    field = new(parsers);
+                }
+
+                return field;
+            }
+        }
+
+        /// <summary>
+        /// Perform unary operation with literal value
+        /// </summary>
+        /// <param name="operator">Unary operator</param>
+        /// <param name="value">Value to perform operation</param>
+        /// <returns>Result of binary operation</returns>
+        /// <exception cref="ArgumentException">Not operator (!) available only to boolean value</exception>
+        /// <exception cref="ArgumentException">Operator available only to number value</exception>
+        /// <exception cref="InvalidOperationException">Unable to get information about type</exception>
+        public static DSharpLiteralValue MathOperation(DSharpUnaryOperator @operator, DSharpLiteralValue value)
+        {
+            if (value._numberValue == null)
+            {
+                throw new ArgumentException("Performing math operation available only for number literal values", nameof(value));
+            }
+
+            var number = value._numberValue.Value;
+            value._numberValue = DSharpNumber.MathOperation(ref number, @operator);
+            value.Type = value._numberValue.Value.Type;
+
+            return value;
+        }
+        /// <summary>
+        /// Perform binary operation with literal values
+        /// </summary>
+        /// <param name="operator">Binary operator</param>
+        /// <param name="left">First value</param>
+        /// <param name="right">Second value</param>
+        /// <returns>Result of binary operation</returns>
+        /// <exception cref="ArgumentException">Values must be numbers</exception>
+        /// <exception cref="InvalidOperationException">Unable to get information about type</exception>
+        public static DSharpLiteralValue MathOperation(DSharpBinaryOperator @operator, DSharpLiteralValue left, DSharpLiteralValue right)
+        {
+            if (@operator == DSharpBinaryOperator.Plus &&
+                (left._stringValue != null || right._stringValue != null))
+            {
+                return left.ToString() + right.ToString();
+            }
+
+            if (left._numberValue == null)
+            {
+                throw new ArgumentException("Left side literal value is not a number", nameof(left));
+            }
+            if (right._numberValue == null)
+            {
+                throw new ArgumentException("Right side literal value is not a number", nameof(right));
+            }
+
+            DSharpLiteralValue result = default;
+            var leftNumber = left._numberValue.Value;
+            var rightNumber = right._numberValue.Value;
+            result._numberValue = DSharpNumber.MathOperation(ref leftNumber, ref rightNumber, @operator);
+            result.Type = result._numberValue.Value.Type;
+
+            return result;
+        }
+        /// <summary>
+        /// Parse number literal
+        /// </summary>
+        /// <param name="numberLiteral">Number in text format</param>
+        public static DSharpLiteralValue Parse(string numberLiteral)
+        {
+            numberLiteral = numberLiteral.Replace("_", string.Empty).Trim();
+
+            if (numberLiteral.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseHex(numberLiteral[2..]);
+            }
+            if (numberLiteral.StartsWith("0b", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseBinary(numberLiteral[2..]);
+            }
+            if (numberLiteral.StartsWith("0o", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseOctal(numberLiteral[2..]);
+            }
+
+            if (numberLiteral.EndsWith("UL", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseUnsignedLong(numberLiteral[..^2]);
+            }
+            if (numberLiteral.EndsWith("LU", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseUnsignedLong(numberLiteral[..^2]);
+            }
+            if (numberLiteral.EndsWith("U", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseUnsignedInteger(numberLiteral[..^1]);
+            }
+            if (numberLiteral.EndsWith("L", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseLong(numberLiteral[..^1]);
+            }
+            if (numberLiteral.EndsWith("F", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseFloat(numberLiteral[..^1]);
+            }
+            if (numberLiteral.EndsWith("D", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseDouble(numberLiteral[..^1]);
+            }
+            if (numberLiteral.EndsWith("M", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseDecimal(numberLiteral[..^1]);
+            }
+
+            return ParseDecimalAuto(numberLiteral);
+        }
+        /// <summary>
+        /// Read literal value from stream
+        /// </summary>
+        /// <param name="stream">Stream to read literal value</param>
+        /// <returns>Literal value from stream</returns>
+        public static DSharpLiteralValue Read(DSharpStream stream)
+        {
+            var typeValue = stream.ReadByte();
+
+            if (typeValue == -1)
+            {
+                throw new InvalidOperationException("Unable to read literal type");
+            }
+
+            var type = (DSharpLiteralType)typeValue;
+
+            if (Parsers.TryGetValue(type, out var parser))
+            {
+                return parser.Read(stream);
+            }
+
+            throw new InvalidOperationException($"Unknown literal type: {type}");
+        }
+        /// <summary>
+        /// Create literal value from object
+        /// </summary>
+        /// <param name="obj">Object for creating literal value</param>
+        /// <returns>Literal value for specified object</returns>
+        public static DSharpLiteralValue FromObject(object? obj)
+        {
+            if (obj == null)
+            {
+                return Null;
+            }
+            if (obj is sbyte sByteValue)
+            {
+                return sByteValue;
+            }
+            else if (obj is byte byteValue)
+            {
+                return byteValue;
+            }
+            else if (obj is char charValue)
+            {
+                return charValue;
+            }
+            else if (obj is short shortValue)
+            {
+                return shortValue;
+            }
+            else if (obj is ushort ushortValue)
+            {
+                return ushortValue;
+            }
+            else if (obj is int intValue)
+            {
+                return intValue;
+            }
+            else if (obj is uint uintValue)
+            {
+                return uintValue;
+            }
+            else if (obj is long longValue)
+            {
+                return longValue;
+            }
+            else if (obj is ulong ulongValue)
+            {
+                return ulongValue;
+            }
+            else if (obj is nint nintValue)
+            {
+                return nintValue;
+            }
+            else if (obj is nuint nuintValue)
+            {
+                return nuintValue;
+            }
+            else if (obj is float floatValue)
+            {
+                return floatValue;
+            }
+            else if (obj is double doubleValue)
+            {
+                return doubleValue;
+            }
+            else if (obj is decimal decimalValue)
+            {
+                return decimalValue;
+            }
+            else if (obj is bool boolValue)
+            {
+                return boolValue;
+            }
+            else if (obj is string stringValue)
+            {
+                return stringValue;
+            }
+
+            throw new ArgumentException($"Invalid object for creating literal value: {obj}");
+        }
+
+        private static DSharpLiteralValue ParseUnsignedLong(string value)
+        {
+            if (ulong.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong result))
+            {
+                return result;
+            }
+
+            throw new FormatException($"Invalid number format: {value}");
+        }
+        private static DSharpLiteralValue ParseUnsignedInteger(string value)
+        {
+            if (uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out uint result))
+            {
+                return result;
+            }
+            if (ulong.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong longResult))
+            {
+                return longResult;
+            }
+
+            throw new FormatException($"Invalid number format: {value}");
+        }
+        private static DSharpLiteralValue ParseLong(string value)
+        {
+            if (long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long result))
+            {
+                return result;
+            }
+
+            throw new FormatException($"Invalid number format: {value}");
+        }
+        private static DSharpLiteralValue ParseFloat(string value)
+        {
+            if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float result))
+            {
+                return result;
+            }
+
+            throw new FormatException($"Invalid number format: {value}");
+        }
+        private static DSharpLiteralValue ParseDouble(string value)
+        {
+            if (double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double result))
+            {
+                return result;
+            }
+
+            throw new FormatException($"Invalid number format: {value}");
+        }
+        private static DSharpLiteralValue ParseDecimal(string value)
+        {
+            if (decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal result))
+            {
+                return result;
+            }
+
+            throw new FormatException($"Invalid number format: {value}");
+        }
+        private static DSharpLiteralValue ParseHex(string value)
+        {
+            if (value.Length <= 8)
+            {
+                if (int.TryParse(value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int intResult))
+                {
+                    return intResult;
+                }
+            }
+            if (value.Length <= 16)
+            {
+                if (long.TryParse(value, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out long longResult))
+                {
+                    return longResult;
+                }
+            }
+
+            throw new FormatException($"Invalid hex number format: {value}");
+        }
+        private static DSharpLiteralValue ParseBinary(string value)
+        {
+            try
+            {
+                BigInteger result = 0;
+
+                foreach (char c in value)
+                {
+                    if (c != '0' && c != '1')
+                    {
+                        throw new FormatException($"Invalid character in binary number: {c}");
+                    }
+
+                    result = (result << 1) | (c - '0');
+                }
+
+                if (result <= int.MaxValue && result >= int.MinValue)
+                {
+                    return (int)result;
+                }
+                if (result <= long.MaxValue && result >= long.MinValue)
+                {
+                    return (long)result;
+                }
+                if (result <= ulong.MaxValue && result >= 0)
+                {
+                    return (ulong)result;
+                }
+
+                return (int)result;
+            }
+            catch (Exception ex)
+            {
+                throw new FormatException($"Unable to parse binary number: {ex.Message}");
+            }
+        }
+        private static DSharpLiteralValue ParseOctal(string value)
+        {
+            try
+            {
+                BigInteger result = 0;
+
+                foreach (char c in value)
+                {
+                    if (c < '0' || c > '7')
+                    {
+                        throw new FormatException($"Invalid character in hex number: {c}");
+                    }
+
+                    result = (result << 3) + (c - '0');
+                }
+
+                if (result <= int.MaxValue && result >= int.MinValue)
+                {
+                    return (int)result;
+                }
+                if (result <= long.MaxValue && result >= long.MinValue)
+                {
+                    return (long)result;
+                }
+                if (result <= ulong.MaxValue && result >= 0)
+                {
+                    return (ulong)result;
+                }
+
+                return (int)result;
+            }
+            catch (Exception ex)
+            {
+                throw new FormatException($"Unable to parse hex number: {ex.Message}");
+            }
+        }
+        private static DSharpLiteralValue ParseDecimalAuto(string value)
+        {
+            value = value.Replace(',', '.');
+
+            if (value.Contains('.') || value.Contains('e') || value.Contains('E'))
+            {
+                bool skipFloat = false;
+
+                if (double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var doubleResult))
+                {
+                    var textValue = doubleResult.ToString().Replace(',', '.');
+
+                    if (textValue == value)
+                    {
+                        return doubleResult;
+                    }
+
+                    skipFloat = true;
+                }
+                if (!skipFloat && float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var floatResult))
+                {
+                    return floatResult;
+                }
+                if (decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var decimalResult))
+                {
+                    return decimalResult;
+                }
+            }
+            else
+            {
+                if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var intResult))
+                {
+                    return intResult;
+                }
+                if (uint.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var uintResult))
+                {
+                    return uintResult;
+                }
+                if (long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var longResult))
+                {
+                    return longResult;
+                }
+                if (ulong.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ulongResult))
+                {
+                    return ulongResult;
+                }
+            }
+
+            throw new FormatException($"Unable to parse number: {value}");
+        }
+
+        #endregion
+    }
+}

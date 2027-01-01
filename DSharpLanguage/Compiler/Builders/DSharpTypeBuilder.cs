@@ -1,0 +1,675 @@
+﻿using DSharpLanguage.Compiler.Lexer;
+using DSharpLanguage.Runtime;
+using System.Collections.ObjectModel;
+
+namespace DSharpLanguage.Compiler.Builders
+{
+    public class DSharpTypeBuilder(DSharpAssemblyBuilder assembly, bool isGeneric, IDSharpType? declaringType, string name)
+        : DSharpVirtualizedMemberInfoBuilder(assembly, name), IDSharpType
+    {
+        public DSharpTypeBuilder(DSharpAssemblyBuilder assembly, IDSharpType? declaringType, string name)
+            : this(assembly, false, declaringType, name)
+        {
+        }
+
+        public override DSharpMetadataTokenType MemberType => DSharpMetadataTokenType.TypeDefinition;
+        /// <summary>
+        /// Flag that marks this type as generic.
+        /// All generic types is auto generated from generic parameters
+        /// </summary>
+        public bool IsGeneric { get; } = isGeneric;
+        /// <summary>
+        /// Type that declared this field
+        /// </summary>
+        public override IDSharpType? DeclaringType { get; } = declaringType;
+        public override DSharpAccessModifier Access { get; set; } = DSharpAccessModifier.Public;
+        public DSharpObjectType ObjectType { get; set; } = DSharpObjectType.Class;
+        public string? Namespace
+        {
+            get => DeclaringType != null ? DeclaringType.Namespace : field;
+            set;
+        }
+        public ReadOnlyCollection<IDSharpType> BaseTypes
+        {
+            get
+            {
+                field ??= new(_baseTypes);
+                return field;
+            }
+        }
+        /// <summary>
+        /// <inheritdoc cref="IDSharpType.GetGenericParameters"/>
+        /// </summary>
+        public List<DSharpTypeToken> GenericParameters { get; } = [];
+        /// <summary>
+        /// <inheritdoc cref="IDSharpType.GetGenericTypes"/>
+        /// </summary>
+        public DSharpObservableReadOnlyCollection<DSharpTypeBuilder> GenericTypes
+        {
+            get
+            {
+                field ??= new(_genericTypes);
+                return field;
+            }
+        }
+        public DSharpObservableReadOnlyCollection<DSharpMethodBuilder> Constructors
+        {
+            get
+            {
+                field ??= new(_constructors);
+                return field;
+            }
+        }
+        public DSharpObservableReadOnlyCollection<DSharpMethodBuilder> Methods
+        {
+            get
+            {
+                field ??= new(_methods);
+                return field;
+            }
+        }
+        public DSharpObservableReadOnlyCollection<DSharpPropertyBuilder> Properties
+        {
+            get
+            {
+                field ??= new(_properties);
+                return field;
+            }
+        }
+        public DSharpObservableReadOnlyCollection<DSharpEventBuilder> Events
+        {
+            get
+            {
+                field ??= new(_events);
+                return field;
+            }
+        }
+        public DSharpObservableReadOnlyCollection<DSharpIndexerBuilder> Indexers
+        {
+            get
+            {
+                field ??= new(_indexers);
+                return field;
+            }
+        }
+        public DSharpObservableReadOnlyCollection<DSharpFieldBuilder> Fields
+        {
+            get
+            {
+                field ??= new(_fields);
+                return field;
+            }
+        }
+        public DSharpObservableReadOnlyCollection<DSharpTypeBuilder> ChildrenTypes
+        {
+            get
+            {
+                field ??= new(_childrenTypes);
+                return field;
+            }
+        }
+        public DSharpObservableReadOnlyCollection<DSharpOperatorBuilder> CastOperators
+        {
+            get
+            {
+                field ??= new(_castOperators);
+                return field;
+            }
+        }
+        public DSharpObservableReadOnlyCollection<DSharpOperatorBuilder> Operators
+        {
+            get
+            {
+                field ??= new(_operators);
+                return field;
+            }
+        }
+        /// <summary>
+        /// <inheritdoc cref="IDSharpType.Finalizer"/>
+        /// </summary>
+        public DSharpMethodBuilder? Finalizer { get; private set; }
+        /// <summary>
+        /// <inheritdoc cref="IDSharpType.Initializer"/>
+        /// </summary>
+        public DSharpMethodBuilder? Initializer { get; private set; }
+        /// <summary>
+        /// <inheritdoc cref="IDSharpType.StaticInitializer"/>
+        /// </summary>
+        public DSharpMethodBuilder? StaticInitializer { get; private set; }
+        /// <summary>
+        /// <inheritdoc cref="IDSharpType.StaticConstructor"/>
+        /// </summary>
+        public DSharpMethodBuilder? StaticConstructor { get; private set; }
+        public IDSharpType? GenericTemplate
+        {
+            get;
+            set
+            {
+                if (field != value)
+                {
+                    field = value;
+                    _templatedMembers = null;
+                    _replacedTypes = null;
+                }
+            }
+        }
+        public override bool IsDeclaration => false;
+        public DSharpGenericTypeAttributes GenericAttributes { get; set; } = DSharpGenericTypeAttributes.None;
+        public DSharpAttributeUsageFlags AttributeUsageFlags { get; set; } = DSharpAttributeUsageFlags.Default;
+        internal Action? SetupHandler { get; set; }
+        public IReadOnlyList<IDSharpMemberInfo> this[DSharpMetadataTokenType memberType]
+        {
+            get
+            {
+                var membersLists = _membersLists;
+
+                if (membersLists == null)
+                {
+                    membersLists = new IReadOnlyList<IDSharpMemberInfo>[DSharpMetadataTokenTypeHelper.Values.Length];
+                    _membersLists = membersLists;
+                }
+
+                int index = (int)memberType;
+                var members = membersLists[index];
+
+                if (members == null)
+                {
+                    members = DSharpType.GetMembersList(this, memberType);
+                    membersLists[index] = members;
+                }
+
+                return members;
+            }
+        }
+
+        protected override IDSharpMemberInfo? MemberGenericTemplate => GenericTemplate;
+
+        IDSharpMethodInfo? IDSharpType.Finalizer => Finalizer;
+        IDSharpMethodInfo? IDSharpType.Initializer => Initializer;
+        IDSharpMethodInfo? IDSharpType.StaticInitializer => StaticInitializer;
+        IDSharpMethodInfo? IDSharpType.StaticConstructor => StaticConstructor;
+        IReadOnlyList<IDSharpType> IDSharpType.GenericTypes => GenericTypes;
+        IReadOnlyList<IDSharpType> IDSharpType.GenericParameters
+        {
+            get
+            {
+                field ??= new CastList<DSharpTypeToken, IDSharpType>(GenericParameters, t => (IDSharpType)t.Resolve());
+                return field;
+            }
+        }
+        IReadOnlyList<IDSharpType> IDSharpType.BaseTypes => BaseTypes;
+        IReadOnlyList<IDSharpType> IDSharpType.ChildrenTypes => ChildrenTypes;
+        IReadOnlyList<IDSharpMethodInfo> IDSharpType.Constructors => Constructors;
+        IReadOnlyList<IDSharpMethodInfo> IDSharpType.Methods => Methods;
+        IReadOnlyList<IDSharpPropertyInfo> IDSharpType.Properties => Properties;
+        IReadOnlyList<IDSharpFieldInfo> IDSharpType.Fields => Fields;
+        IReadOnlyList<IDSharpEventInfo> IDSharpType.Events => Events;
+        IReadOnlyList<IDSharpIndexerInfo> IDSharpType.Indexers => Indexers;
+        IReadOnlyList<IDSharpOperatorInfo> IDSharpType.CastOperators => CastOperators;
+        IReadOnlyList<IDSharpOperatorInfo> IDSharpType.Operators => Operators;
+
+        private readonly List<IDSharpType> _baseTypes = [];
+        private readonly List<DSharpMethodBuilder> _constructors = [];
+        private readonly List<DSharpMethodBuilder> _methods = [];
+        private readonly List<DSharpPropertyBuilder> _properties = [];
+        private readonly List<DSharpEventBuilder> _events = [];
+        private readonly List<DSharpIndexerBuilder> _indexers = [];
+        private readonly List<DSharpFieldBuilder> _fields = [];
+        private readonly List<DSharpOperatorBuilder> _castOperators = [];
+        private readonly List<DSharpOperatorBuilder> _operators = [];
+        private readonly List<DSharpTypeBuilder> _genericTypes = [];
+        private readonly List<DSharpTypeBuilder> _childrenTypes = [];
+        private IReadOnlyList<IDSharpMemberInfo>[]? _membersLists;
+        internal IReadOnlyDictionary<IDSharpMemberInfo, IDSharpMemberInfo>? _templatedMembers;
+        internal ReadOnlyDictionary<IDSharpType, IDSharpType>? _replacedTypes;
+
+        #region Controls
+
+        IDSharpType IDSharpTypeProvider.GetType(DSharpCompilerContext context, params object?[] parameters)
+        {
+            return this;
+        }
+
+        internal DSharpMethodBuilder CreateMethod(Func<DSharpMethodBuilder> fabric)
+        {
+            if (IsGeneric)
+            {
+                throw new InvalidOperationException("Generic types can not contains methods");
+            }
+
+            return CreateMember(_methods, fabric);
+        }
+        internal DSharpTypeBuilder CreateType(string name, bool isGeneric, bool addToChilds = false)
+        {
+            var type = Assembly.CreateType(name, isGeneric, this);
+
+            if (addToChilds)
+            {
+                _childrenTypes.Add(type);
+            }
+
+            return type;
+        }
+        internal override void Update()
+        {
+            base.Update();
+
+            static void UpdateAll(IEnumerable<DSharpMemberInfoBuilder> builders)
+            {
+                foreach (var builder in builders)
+                {
+                    builder.Update();
+                }
+            }
+
+            UpdateAll(Constructors);
+            UpdateAll(Methods);
+            UpdateAll(Fields);
+            UpdateAll(Properties);
+            UpdateAll(Indexers);
+        }
+
+        public void AddBaseType(DSharpTypeToken typeToken)
+        {
+            if (Assembly.GetType(typeToken) is not IDSharpType type)
+            {
+                throw new ArgumentException($"Provided token is not referencing to type: {typeToken}", nameof(type));
+            }
+
+            AddBaseType(type);
+        }
+        public void AddBaseType(IDSharpType type)
+        {
+            if (type == this)
+            {
+                throw new ArgumentException($"Type \"{this}\" can not inherit itself", nameof(type));
+            }
+            if (type.IsSealed)
+            {
+                throw new ArgumentException($"Unable to inherit \"{this}\" by sealed type \"{type}\"", nameof(type));
+            }
+            if (ObjectType == DSharpObjectType.Enum &&
+                type != Assembly.EnumType)
+            {
+                throw new ArgumentException($"Enum \"{this}\" can not inherit \"{type}\" because enums can not inherit anything", nameof(type));
+            }
+            if (ObjectType == DSharpObjectType.Interface &&
+                type.ObjectType != DSharpObjectType.Interface)
+            {
+                throw new ArgumentException($"Interface \"{this}\" can not inherit \"{type}\" because interfaces can only inherit interfaces", nameof(type));
+            }
+            if (ObjectType == DSharpObjectType.Struct &&
+                type.ObjectType != DSharpObjectType.Interface)
+            {
+                throw new ArgumentException($"Structure \"{this}\" can not inherit \"{type}\" because structures can only inherit interfaces", nameof(type));
+            }
+            if (ObjectType == DSharpObjectType.Class &&
+                type.ObjectType != DSharpObjectType.Interface &&
+                type.ObjectType != DSharpObjectType.Class)
+            {
+                throw new ArgumentException($"Class \"{this}\" can not inherit \"{type}\" because classes can only inherit other classes or interfaces", nameof(type));
+            }
+            if (_baseTypes.Contains(type))
+            {
+                throw new ArgumentException($"Type \"{this}\" already inherits \"{type}\"", nameof(type));
+            }
+            if (IsGeneric &&
+                GenericAttributes.HasFlag(DSharpGenericTypeAttributes.Struct) &&
+                type.ObjectType == DSharpObjectType.Class)
+            {
+                throw new ArgumentException($"Generic type \"{this}\" marked as struct and can not implement \"{type}\"", nameof(type));
+            }
+            if (ContainsInBaseTypes(this, type) ||
+                ContainsInBaseTypes(type, this))
+            {
+                throw new ArgumentException($"Inheriting loop detected between \"{this}\" and \"{type}\"", nameof(type));
+            }
+
+            var attributeType = Assembly.AttributeType;
+
+            if (type == attributeType || type.ContainsBaseType(attributeType))
+            {
+                ObjectType = DSharpObjectType.Attribute;
+            }
+
+            _baseTypes.Add(type);
+        }
+        public bool RemoveBaseType(IDSharpType type) => _baseTypes.Remove(type);
+        public void ClearBaseTypes() => _baseTypes.Clear();
+
+        internal void InjectGenericType(DSharpTypeBuilder genericType)
+        {
+            if (!genericType.IsGeneric)
+            {
+                throw new ArgumentException($"Type should be generic", nameof(genericType));
+            }
+
+            _genericTypes.Add(genericType);
+        }
+        public DSharpTypeBuilder CreateGenericType(string name)
+        {
+            var type = CreateType(name, true);
+            _genericTypes.Add(type);
+
+            return type;
+        }
+        public DSharpMethodBuilder CreateConstructor(bool isStatic = false)
+        {
+            if (IsGeneric)
+            {
+                throw new InvalidOperationException("Generic types can not contains constructors");
+            }
+            if (isStatic && StaticConstructor != null)
+            {
+                throw new InvalidOperationException($"Type \"{this}\" already contains static constructor");
+            }
+            if (ObjectType == DSharpObjectType.Interface)
+            {
+                throw new InvalidOperationException($"Can not create constructor for interface \"{this}\"");
+            }
+
+            var constructor = CreateMember(_constructors, () => DSharpMethodBuilder.CreateConstructor(this));
+            constructor.IsStatic = isStatic;
+
+            return constructor;
+        }
+        public DSharpMethodBuilder CreateFinalizer()
+        {
+            if (ObjectType == DSharpObjectType.Interface)
+            {
+                throw new InvalidOperationException($"Can not create finalizer for interface \"{this}\"");
+            }
+            if (IsGeneric)
+            {
+                throw new InvalidOperationException("Generic types can not contains finalizers");
+            }
+            if (Finalizer != null)
+            {
+                throw new InvalidOperationException($"Can not create multiple finalizers for \"{this}\"");
+            }
+
+            var finalizer = CreateMember(_methods, () => DSharpMethodBuilder.CreateFinalizer(this));
+            Finalizer = finalizer;
+
+            return finalizer;
+        }
+        public DSharpMethodBuilder CreateInitializer(bool isStatic)
+        {
+            if (!isStatic && ObjectType == DSharpObjectType.Interface)
+            {
+                throw new InvalidOperationException($"Can not create initializer for interface \"{this}\"");
+            }
+            if (IsGeneric)
+            {
+                throw new InvalidOperationException("Generic types can not contains initializers");
+            }
+
+            var initializer = isStatic ? StaticInitializer : Initializer;
+
+            if (initializer != null)
+            {
+                throw new InvalidOperationException($"Can not create multiple initializers for \"{this}\"");
+            }
+
+            initializer = CreateMember(_methods, () => DSharpMethodBuilder.CreateInitializer(this));
+            initializer.IsStatic = isStatic;
+
+            if (isStatic)
+            {
+                StaticInitializer = initializer;
+            }
+            else
+            {
+                Initializer = initializer;
+            }
+
+            return initializer;
+        }
+        public DSharpMethodBuilder CreateMethod(string name)
+        {
+            if (IsGeneric)
+            {
+                throw new InvalidOperationException("Generic types can not contains methods");
+            }
+
+            return CreateMethod(() => new(Assembly, this, name));
+        }
+        public DSharpPropertyBuilder CreateProperty(string name)
+        {
+            if (IsGeneric)
+            {
+                throw new InvalidOperationException("Generic types can not contains properties");
+            }
+
+            return CreateMember(_properties, () => new(Assembly, this, name));
+        }
+        public DSharpEventBuilder CreateEvent(string name)
+        {
+            if (IsGeneric)
+            {
+                throw new InvalidOperationException("Generic types can not contains events");
+            }
+
+            return CreateMember(_events, () => new(Assembly, this, name));
+        }
+        public DSharpFieldBuilder CreateField(string name)
+        {
+            if (IsGeneric)
+            {
+                throw new InvalidOperationException("Generic types can not contains fields");
+            }
+
+            return CreateMember(_fields, () => new(Assembly, this, name));
+        }
+        public DSharpIndexerBuilder CreateIndexer()
+        {
+            if (IsGeneric)
+            {
+                throw new InvalidOperationException("Generic types can not contains indexers");
+            }
+
+            var indexer = CreateMember(_indexers, () => new(Assembly, this, IndexerName));
+
+            return indexer;
+        }
+        public DSharpTypeBuilder CreateChildType(string name)
+        {
+            var type = CreateType(name, false);
+            _childrenTypes.Add(type);
+
+            return type;
+        }
+
+        public DSharpOperatorBuilder CreateImplicitOperator() => CreateOperator<DSharpBinaryOperator>(DSharpOperatorType.Implicit);
+        public DSharpOperatorBuilder CreateExplicitOperator() => CreateOperator<DSharpBinaryOperator>(DSharpOperatorType.Explicit);
+        public DSharpOperatorBuilder CreateOperator(DSharpBinaryOperator @operator)
+        {
+            return CreateOperator<DSharpBinaryOperator>(DSharpOperatorType.Binary, @operator);
+        }
+        public DSharpOperatorBuilder CreateOperator(DSharpUnaryOperator @operator)
+        {
+            return CreateOperator<DSharpUnaryOperator>(DSharpOperatorType.Unary, @operator);
+        }
+
+        public bool RemoveGenericType(DSharpTypeBuilder type)
+        {
+            if (RemoveMember(_genericTypes, type))
+            {
+                type.RemoveAllGenericTypes();
+                return true;
+            }
+
+            return false;
+        }
+        public bool RemoveConstructor(DSharpMethodBuilder constructor)
+        {
+            if (constructor == StaticConstructor)
+            {
+                StaticConstructor = null;
+            }
+
+            return RemoveMember(_constructors, constructor);
+        }
+        public bool RemoveMethod(DSharpMethodBuilder method) => RemoveMember(_methods, method);
+        public bool RemoveFinalizer()
+        {
+            if (Finalizer == null)
+            {
+                return false;
+            }
+
+            var finalizer = Finalizer;
+            Finalizer = null;
+
+            return _methods.Remove(finalizer);
+        }
+        public bool RemoveInitializer(bool isStatic)
+        {
+            if (!isStatic && Initializer == null ||
+                isStatic && StaticInitializer == null)
+            {
+                return false;
+            }
+
+            DSharpMethodBuilder initializer;
+
+            if (isStatic)
+            {
+                initializer = StaticInitializer!;
+                StaticInitializer = null;
+            }
+            else
+            {
+                initializer = Initializer!;
+                Initializer = null;
+            }
+
+            return _methods.Remove(initializer);
+        }
+        public bool RemoveProperty(DSharpPropertyBuilder property) => RemoveMember(_properties, property);
+        public bool RemoveEvent(DSharpEventBuilder @event) => RemoveMember(_events, @event);
+        public bool RemoveIndexer(DSharpIndexerBuilder indexer) => RemoveMember(_indexers, indexer);
+        public bool RemoveField(DSharpFieldBuilder field) => RemoveMember(_fields, field);
+        public bool RemoveChildType(DSharpTypeBuilder type)
+        {
+            Assembly.RemoveType(type);
+            return _childrenTypes.Remove(type);
+        }
+
+        public override string ToString()
+        {
+            return this.FullName;
+        }
+
+        private void RemoveAllGenericTypes()
+        {
+            if (_genericTypes.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var type in _genericTypes)
+            {
+                Assembly.RemoveType(type);
+                type.RemoveAllGenericTypes();
+            }
+
+            _genericTypes.Clear();
+        }
+        private DSharpOperatorBuilder CreateOperator<T>(DSharpOperatorType type, T? @operator = null)
+            where T : struct, Enum
+        {
+            var operatorsList = _castOperators;
+
+            if (type != DSharpOperatorType.Implicit &&
+                type != DSharpOperatorType.Explicit)
+            {
+                operatorsList = _operators;
+            }
+
+            string name = $"{OperatorPrefixName}{type}";
+
+            if (@operator != null)
+            {
+                name += $"_{(DSharpTokenType)(object)@operator.Value}";
+            }
+
+            var result = CreateMember(operatorsList, () => new(this, name));
+            result.Type = type;
+
+            if (@operator is DSharpBinaryOperator binaryOperator)
+            {
+                result.BinaryOperator = binaryOperator;
+            }
+            else if (@operator is DSharpUnaryOperator unaryOperator)
+            {
+                result.UnaryOperator = unaryOperator;
+            }
+            else if (@operator != null)
+            {
+                throw new ArgumentException($"Unknown operator: {@operator}", nameof(@operator));
+            }
+
+            return result;
+        }
+
+        #endregion
+
+        #region Constants
+
+        /// <summary>
+        /// Name for all constructors
+        /// </summary>
+        public const string ConstructorName = "ctor";
+        /// <summary>
+        /// Name for all finalizer methods
+        /// </summary>
+        public const string FinalizerName = "Finalize";
+        /// <summary>
+        /// Name for initializer methods
+        /// </summary>
+        public const string InitializerName = "<>__Initialize";
+        /// <summary>
+        /// Name for static initializer methods
+        /// </summary>
+        public const string StaticInitializerName = "<>__InitializeStatics";
+        /// <summary>
+        /// Name for all indexers
+        /// </summary>
+        public const string IndexerName = "Item";
+        /// <summary>
+        /// Name prefix for all operators
+        /// </summary>
+        public const string OperatorPrefixName = "<>__Operator_";
+
+        #endregion
+
+        #region Static
+
+        /// <summary>
+        /// Check containing base type by specified type
+        /// </summary>
+        /// <param name="type">Type to checking for containing provided base type</param>
+        /// <param name="baseType">Base type to check for containing</param>
+        /// <returns>Is base type contains in specified type</returns>
+        public static bool ContainsInBaseTypes(IDSharpType type, IDSharpType baseType)
+        {
+            bool Contains(IDSharpType type)
+            {
+                foreach (var bType in type.BaseTypes)
+                {
+                    if (bType == baseType || Contains(bType))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            return Contains(type);
+        }
+
+        #endregion
+    }
+}

@@ -1,0 +1,58 @@
+using DSharpLanguage.Runtime.Executor.TypesInfo;
+using System.Runtime.CompilerServices;
+
+namespace DSharpLanguage.Runtime.Executor.Bytecode.Instructions
+{
+    /// <summary>
+    /// Executor of <see cref="DSharpBytecodeOperation.PopRepeat"/> operation
+    /// </summary>
+    public unsafe class DSharpPopRepeatInstructionExecutor : DSharpInstructionExecutor
+    {
+        #region Controls
+
+        public override void Execute(DSharpRuntimeInstruction* instruction, ref DSharpExecutionContext context)
+        {
+            InstanceExecute(instruction, ref context);
+        }
+
+        public override delegate*<DSharpRuntimeInstruction*, ref DSharpExecutionContext, void> GetExecutorPointer()
+        {
+            return &InstanceExecute;
+        }
+        public override int GetArgumentsCount(DSharpRuntimeInformationProvider typesProvider, UnmanagedStream* stream)
+        {
+            stream->Read<uint>();
+            return 1;
+        }
+        public override void ReadArguments(DSharpRuntimeInformationProvider typesProvider, in DSharpInstructionArgumentsParseArgs args)
+        {
+            args.Arguments[0] = (nint)args.Stream->Read<uint>();
+        }
+
+        #endregion
+
+        #region Static
+
+        /// <summary>
+        /// Global instance of <see cref="DSharpBytecodeOperation.PopRepeat"/> operation executor
+        /// </summary>
+        public static readonly DSharpPopRepeatInstructionExecutor Instance = new();
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void InstanceExecute(DSharpRuntimeInstruction* instruction, ref DSharpExecutionContext context)
+        {
+#if DEBUG
+            if (CheckArguments(instruction, ref context, 1))
+            {
+                return;
+            }
+#endif
+
+            uint count = (uint)instruction->Arguments[0];
+
+            context.Stack.PopCount(count);
+        }
+
+        #endregion
+    }
+}

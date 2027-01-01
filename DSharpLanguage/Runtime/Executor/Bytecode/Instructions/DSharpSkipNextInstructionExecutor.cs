@@ -1,0 +1,47 @@
+using DSharpLanguage.Runtime.Executor.TypesInfo;
+using System.Runtime.CompilerServices;
+
+namespace DSharpLanguage.Runtime.Executor.Bytecode.Instructions
+{
+    /// <summary>
+    /// Executor of <see cref="DSharpBytecodeOperation.SkipNext"/> operation
+    /// </summary>
+    public unsafe class DSharpSkipNextInstructionExecutor : DSharpInstructionExecutor
+    {
+        #region Controls
+
+        public override void Execute(DSharpRuntimeInstruction* instruction, ref DSharpExecutionContext context)
+        {
+            InstanceExecute(instruction, ref context);
+        }
+
+        public override delegate*<DSharpRuntimeInstruction*, ref DSharpExecutionContext, void> GetExecutorPointer()
+        {
+            return &InstanceExecute;
+        }
+        public override int GetArgumentsCount(DSharpRuntimeInformationProvider typesProvider, UnmanagedStream* stream)
+        {
+            return 0;
+        }
+        public override void ReadArguments(DSharpRuntimeInformationProvider typesProvider, in DSharpInstructionArgumentsParseArgs args)
+        {
+        }
+
+        #endregion
+
+        #region Static
+
+        /// <summary>
+        /// Global instance of <see cref="DSharpBytecodeOperation.SkipNext"/> operation executor
+        /// </summary>
+        public static readonly DSharpSkipNextInstructionExecutor Instance = new();
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void InstanceExecute(DSharpRuntimeInstruction* instruction, ref DSharpExecutionContext context)
+        {
+            context.InstructionIndex += 2;
+        }
+
+        #endregion
+    }
+}

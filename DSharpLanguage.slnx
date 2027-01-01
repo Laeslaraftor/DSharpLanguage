@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Элементы решения/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="DSharpLanguage.CodeAnalyzer/DSharpLanguage.CodeAnalyzer.csproj" />
+  <Project Path="DSharpLanguage.Compiler/DSharpLanguage.Compiler.csproj" />
+  <Project Path="DSharpLanguage.Example/DSharpLanguage.Example.csproj" />
+  <Project Path="DSharpLanguage.Tests/DSharpLanguage.Tests.csproj" />
+  <Project Path="DSharpLanguage/DSharpLanguage.csproj" />
+</Solution>

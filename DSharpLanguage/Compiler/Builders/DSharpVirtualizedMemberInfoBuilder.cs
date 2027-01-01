@@ -1,0 +1,24 @@
+﻿using DSharpLanguage.Runtime;
+
+namespace DSharpLanguage.Compiler.Builders
+{
+    public abstract class DSharpVirtualizedMemberInfoBuilder(DSharpAssemblyBuilder assembly, string name)
+        : DSharpMemberInfoBuilder(assembly, name)
+    {
+        public virtual bool IsAbstract { get; set; }
+        public virtual bool IsSealed
+        {
+            get
+            {
+                if (DeclaringType?.IsValueType() == true)
+                {
+                    return true;
+                }
+
+                return field;
+            }
+            set;
+        }
+        public virtual bool IsVirtual { get; set; }
+    }
+}

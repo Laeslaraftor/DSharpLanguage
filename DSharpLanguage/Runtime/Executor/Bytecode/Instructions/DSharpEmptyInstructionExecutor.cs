@@ -1,0 +1,43 @@
+using DSharpLanguage.Runtime.Executor.TypesInfo;
+
+namespace DSharpLanguage.Runtime.Executor.Bytecode.Instructions
+{
+    /// <summary>
+    /// Executor of <see cref="DSharpBytecodeOperation.Empty"/> operation
+    /// </summary>
+    public unsafe class DSharpEmptyInstructionExecutor : DSharpInstructionExecutor
+    {
+        #region Controls
+
+        public override void Execute(DSharpRuntimeInstruction* instruction, ref DSharpExecutionContext context)
+        {
+        }
+
+        public override delegate*<DSharpRuntimeInstruction*, ref DSharpExecutionContext, void> GetExecutorPointer()
+        {
+            return &InstanceExecute;
+        }
+        public override int GetArgumentsCount(DSharpRuntimeInformationProvider typesProvider, UnmanagedStream* stream)
+        {
+            return 0;
+        }
+        public override void ReadArguments(DSharpRuntimeInformationProvider typesProvider, in DSharpInstructionArgumentsParseArgs args)
+        {
+        }
+
+        #endregion
+
+        #region Static
+
+        /// <summary>
+        /// Global instance of <see cref="DSharpBytecodeOperation.Empty"/> operation executor
+        /// </summary>
+        public static readonly DSharpEmptyInstructionExecutor Instance = new();
+
+        private static void InstanceExecute(DSharpRuntimeInstruction* instruction, ref DSharpExecutionContext context)
+        {
+        }
+
+        #endregion
+    }
+}
