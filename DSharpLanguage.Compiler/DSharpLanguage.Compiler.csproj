@@ -16,4 +16,8 @@
     <ProjectReference Include="..\DSharpLanguage\DSharpLanguage.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\DSharpLanguage.CodeAnalyzer\DSharpLanguage.CodeAnalyzer.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>

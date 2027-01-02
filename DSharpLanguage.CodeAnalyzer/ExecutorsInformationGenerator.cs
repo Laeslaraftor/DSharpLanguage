@@ -22,8 +22,11 @@ namespace DSharpLanguage.CodeAnalyzer
 
             context.RegisterSourceOutput(collected, static (spc, operations) =>
             {
-                var source = GenerateSource(operations);
-                spc.AddSource("DSharpOperationExecutorInfos.g.cs", SourceText.From(source, Encoding.UTF8));
+                if (operations.Length > 0)
+                {
+                    var source = GenerateSource(operations);
+                    spc.AddSource("DSharpOperationExecutorInfos.g.cs", SourceText.From(source, Encoding.UTF8));
+                }
             });
         }
 
