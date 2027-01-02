@@ -7,7 +7,7 @@ namespace DSharpLanguage.Compiler.Syntax.Nodes
     /// </summary>
     public abstract class DSharpMemberDeclarationNode(DSharpSyntaxKind kind,
                                                       DSharpSyntaxListNode<DSharpAttributeListNode> attributes,
-                                                      DSharpSyntaxListNode<DSharpTokenNode> modifiers) 
+                                                      DSharpSyntaxListNode<DSharpTokenNode> modifiers)
         : DSharpSyntaxNode(kind)
     {
         public DSharpSyntaxListNode<DSharpAttributeListNode> AttributeLists { get; } = attributes;

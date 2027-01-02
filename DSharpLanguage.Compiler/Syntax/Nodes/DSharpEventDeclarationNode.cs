@@ -9,7 +9,7 @@
                                                    DSharpTypeNode type,
                                                    DSharpTokenNode name,
                                                    DSharpAccessorListNode? accessors,
-                                                   DSharpTokenNode semicolon) 
+                                                   DSharpTokenNode semicolon)
         : DSharpMemberDeclarationNode(DSharpSyntaxKind.EventDeclaration, attributes, modifiers)
     {
         public DSharpTokenNode EventKeyword { get; } = eventKeyword;

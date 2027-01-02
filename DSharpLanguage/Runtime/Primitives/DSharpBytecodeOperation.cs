@@ -594,7 +594,9 @@ namespace DSharpLanguage.Runtime
         [Executor(typeof(DSharpThrowInstructionExecutor))]
         Throw,
         /// <summary>
-        /// No operation
+        /// Instruction that do nothing.
+        /// In general uses as label and can be removed without any consequences,
+        /// of course in that way jump indexes should be changed
         /// </summary>
         [ArgsCount(0)]
         [RequestsStackValues(0)]

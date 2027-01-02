@@ -2,10 +2,7 @@
 using DSharpLanguage.Compiler.Lexer;
 using DSharpLanguage.Compiler.Syntax;
 using DSharpLanguage.Compiler.Syntax.Nodes;
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Text;
 
 namespace DSharpLanguage.Compiler.Symbols
 {
@@ -104,6 +101,11 @@ namespace DSharpLanguage.Compiler.Symbols
 
         private DSharpTypeSymbol ResolveName(string name, ImmutableArray<DSharpTypeSymbol> arguments, DSharpTextSpan span, bool report)
         {
+            if (string.IsNullOrEmpty(name))
+            {
+                return new DSharpErrorTypeSymbol(_compilation, "<missing>");
+            }
+
             int arity = arguments.Length;
             // 1. method type parameters
             if (_contextMethod != null && arity == 0)

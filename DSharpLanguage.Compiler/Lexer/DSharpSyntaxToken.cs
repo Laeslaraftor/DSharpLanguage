@@ -140,7 +140,7 @@ namespace DSharpLanguage.Compiler.Lexer
                 throw new ArgumentException("Combining tokens should stay sequently");
             }
 
-            return new(kind, new(first.Span.Start, first.Span.Length + second.Span.Length), [..first.LeadingTrivia, ..second.LeadingTrivia], [.. second.TrailingTrivia], first.Value);
+            return new(kind, new(first.Span.Start, first.Span.Length + second.Span.Length), [.. first.LeadingTrivia, .. second.LeadingTrivia], [.. second.TrailingTrivia], first.Value);
         }
 
         #endregion

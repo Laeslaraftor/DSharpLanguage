@@ -10,7 +10,7 @@
                                                           DSharpSyntaxListNode<DSharpWhereClauseNode> constraints,
                                                           DSharpTokenNode? arrow,
                                                           DSharpSyntaxNode? body,
-                                                          DSharpTokenNode semicolon) 
+                                                          DSharpTokenNode semicolon)
         : DSharpMemberDeclarationNode(kind, attributes, modifiers)
     {
         public DSharpParameterListNode Parameters { get; } = parameters;

@@ -9,7 +9,7 @@
                                                          DSharpParameterListNode parameters,
                                                          DSharpConstructorInitializerNode? initializer,
                                                          DSharpSyntaxNode? body,
-                                                         DSharpTokenNode semicolon) 
+                                                         DSharpTokenNode semicolon)
         : DSharpBaseMethodDeclarationNode(DSharpSyntaxKind.ConstructorDeclaration, attributes, modifiers, parameters,
             new DSharpSyntaxListNode<DSharpWhereClauseNode>([]), null, body, semicolon)
     {

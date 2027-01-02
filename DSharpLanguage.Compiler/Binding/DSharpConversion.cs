@@ -1,6 +1,4 @@
-﻿using DSharpLanguage.Compiler.Symbols;
-
-namespace DSharpLanguage.Compiler.Binding
+﻿namespace DSharpLanguage.Compiler.Binding
 {
     /// <summary>
     /// Conversion classification between types

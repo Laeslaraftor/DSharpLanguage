@@ -5,13 +5,13 @@
         Identity,
         ImplicitNumeric,
         ImplicitReference,
-        Boxing, 
+        Boxing,
         ImplicitNullable,
-        ExplicitNumeric, 
+        ExplicitNumeric,
         ExplicitReference,
         Unboxing,
-        UserDefinedImplicit, 
-        UserDefinedExplicit, 
+        UserDefinedImplicit,
+        UserDefinedExplicit,
         None
     }
 }

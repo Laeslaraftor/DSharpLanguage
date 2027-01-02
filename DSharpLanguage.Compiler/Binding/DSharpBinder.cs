@@ -1,4 +1,5 @@
-﻿using DSharpLanguage.Compiler.Symbols;
+﻿using DSharpLanguage.Compiler.Diagnostics;
+using DSharpLanguage.Compiler.Symbols;
 using DSharpLanguage.Compiler.Syntax.Nodes;
 using System.Collections.Immutable;
 
@@ -13,6 +14,31 @@ namespace DSharpLanguage.Compiler.Binding
         public DSharpCompilation Compilation { get; } = compilation;
         public DSharpBinder? Next { get; } = next;
         public abstract DSharpSymbol? ContainingSymbol { get; }
+        /// <summary>
+        /// Body binding state. Resolved through the chain, method binder owns it
+        /// </summary>
+        public DSharpBindingState? OwnState { get; set; }
+
+        public DSharpBindingState State => OwnState ?? Next?.State ?? _fallbackState;
+
+        private readonly DSharpBindingState _fallbackState = new();
+
+        /// <summary>
+        /// System.Void symbol used as type of void calls
+        /// </summary>
+        protected DSharpTypeSymbol VoidType => field ??= Compilation.GetTypeByMetadataName("System.Void")
+            ?? new DSharpErrorTypeSymbol(Compilation, "void");
+
+        protected DSharpTypeSymbol BooleanType => field ??= Compilation.GetTypeByMetadataName("System.Boolean")
+            ?? new DSharpErrorTypeSymbol(Compilation, "bool");
+
+        protected DSharpTypeSymbol StringType => field ??= Compilation.GetTypeByMetadataName("System.String")
+            ?? new DSharpErrorTypeSymbol(Compilation, "string");
+
+        protected DSharpTypeSymbol Int32Type => field ??= Compilation.GetTypeByMetadataName("System.Int32")
+            ?? new DSharpErrorTypeSymbol(Compilation, "int");
+
+        protected DSharpTypeSymbol ErrorType => field ??= new DSharpErrorTypeSymbol(Compilation, "<error>");
 
         #region Lookup
         /// <summary>
@@ -69,6 +95,18 @@ namespace DSharpLanguage.Compiler.Binding
                 return null;
             }
         }
+
+        private DSharpBinder GetBinder(DSharpSyntaxNode node)
+        {
+            if (node.Tree == null)
+            {
+                Compilation.AddSymbolDiagnostic(DSharpDiagnostics.Binder.NodeWithoutTree(node.FullSpan));
+                return this;
+            }
+
+            return Compilation.GetSemanticModel(node.Tree).GetBinder(node);
+        }
+
         #endregion
     }
 }

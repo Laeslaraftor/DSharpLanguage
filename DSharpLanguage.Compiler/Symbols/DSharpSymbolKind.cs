@@ -5,18 +5,18 @@
     /// </summary>
     public enum DSharpSymbolKind : byte
     {
-        Assembly, 
-        Namespace, 
-        NamedType, 
-        TypeParameter, 
+        Assembly,
+        Namespace,
+        NamedType,
+        TypeParameter,
         Array,
         Pointer,
-        Method, 
+        Method,
         Parameter,
         Field,
         Property,
-        Event, 
-        Local, 
+        Event,
+        Local,
         Error
     }
 }

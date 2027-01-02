@@ -63,7 +63,7 @@ namespace DSharpLanguage.Compiler.Symbols
         {
             get
             {
-                var current = this as DSharpSymbol;
+                var current = ContainingSymbol;
                 while (current != null)
                 {
                     if (current is DSharpNamespaceSymbol ns)
@@ -85,7 +85,7 @@ namespace DSharpLanguage.Compiler.Symbols
         {
             get
             {
-                if (IsDefault)
+                if (field.IsDefault)
                 {
                     field = [.. DeclaringSyntaxReferences.Select(static r => new DSharpLocation(r.Tree, r.Span))];
                 }

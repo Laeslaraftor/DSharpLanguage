@@ -11,9 +11,9 @@ namespace DSharpLanguage.Compiler.Symbols
         public DSharpSyntaxReference Syntax { get; } = syntax;
         public DSharpAttributeNode? AttributeSyntax => Syntax.Node as DSharpAttributeNode;
         public DSharpArgumentListNode? Arguments => AttributeSyntax?.Arguments;
-        public bool IsDefault => !Syntax.Node.IsMissing && 
-                                 AttributeClass.IsDefault && 
-                                 AttributeSyntax?.IsMissing != false && 
+        public bool IsDefault => !Syntax.Node.IsMissing &&
+                                 AttributeClass.IsDefault &&
+                                 AttributeSyntax?.IsMissing != false &&
                                  Arguments?.IsMissing != false;
     }
 }

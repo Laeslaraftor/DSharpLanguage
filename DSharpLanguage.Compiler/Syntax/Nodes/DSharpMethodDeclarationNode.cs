@@ -12,7 +12,7 @@
                                                     DSharpSyntaxListNode<DSharpWhereClauseNode> constraints,
                                                     DSharpTokenNode? arrow,
                                                     DSharpSyntaxNode? body,
-                                                    DSharpTokenNode semicolon) 
+                                                    DSharpTokenNode semicolon)
         : DSharpBaseMethodDeclarationNode(DSharpSyntaxKind.MethodDeclaration, attributes, modifiers, parameters, constraints, arrow, body, semicolon)
     {
         public DSharpTypeNode ReturnType { get; } = returnType;

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DSharpLanguage.Compiler.Syntax.Nodes
+﻿namespace DSharpLanguage.Compiler.Syntax.Nodes
 {
     /// <summary>
     /// Enum member: Name or Name = value

@@ -1,5 +1,4 @@
-﻿using DSharpLanguage.Compiler.Symbols;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 
 namespace DSharpLanguage.Compiler
@@ -34,6 +33,13 @@ namespace DSharpLanguage.Compiler
         {
             public ImmutableArray<T> ToImmutableArray() => [.. list];
         }
+        extension<T>(IEnumerable<T> enumerable)
+        {
+            public ImmutableArray<T> ToImmutableArray()
+            {
+                return [.. enumerable];
+            }
+        }
 #endif
         extension<T>(ImmutableArray<T> items)
         {
@@ -46,7 +52,7 @@ namespace DSharpLanguage.Compiler
                     newItems[i] = cast(items[i]);
                 }
 
-                return new(newItems);
+                return ImmutableArray.Create(newItems);
             }
         }
     }

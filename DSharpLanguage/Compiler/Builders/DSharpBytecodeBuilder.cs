@@ -368,10 +368,6 @@ namespace DSharpLanguage.Compiler.Builders
             return memory.ToArray();
         }
 
-        private void WriteOnlyInstructions(Stream stream, bool writeInstructionsCount = true)
-        {
-            WriteOnlyInstructions(new DSharpBytecodeBuilderWriteContext(Method.Assembly, stream, []), writeInstructionsCount);
-        }
         private void WriteOnlyInstructions(DSharpBytecodeBuilderWriteContext context, bool writeInstructionsCount = true)
         {
             var overrideMethod = Method.OverrideMethod;
@@ -423,6 +419,23 @@ namespace DSharpLanguage.Compiler.Builders
         public CommentInstruction Comment(string? text)
         {
             return CreateInstruction<CommentInstruction>(this, text);
+        }
+
+        /// <summary>
+        /// <inheritdoc cref="DSharpBytecodeOperation.StartScope"/>
+        /// </summary>
+        /// <returns></returns>
+        public Instruction StartScope()
+        {
+            return CreateInstruction<Instruction>(this, DSharpBytecodeOperation.StartScope);
+        }
+        /// <summary>
+        /// <inheritdoc cref="DSharpBytecodeOperation.StartScope"/>
+        /// </summary>
+        /// <returns></returns>
+        public Instruction EndScope()
+        {
+            return CreateInstruction<Instruction>(this, DSharpBytecodeOperation.EndScope);
         }
 
         /// <summary>

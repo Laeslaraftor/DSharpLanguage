@@ -2,6 +2,9 @@
 using DSharpLanguage.Compiler.Ast;
 using DSharpLanguage.Compiler.Ast.Nodes;
 using DSharpLanguage.Compiler.Builders;
+using DSharpLanguage.Compiler.Emitting;
+using DSharpLanguage.Compiler.Symbols;
+using DSharpLanguage.Compiler.Syntax;
 using DSharpLanguage.Runtime;
 using System.Diagnostics;
 
@@ -30,6 +33,12 @@ namespace DSharpLanguage.Tests
         public static void TestSimpleScriptCompiling(string fileName)
         {
             var assembly = CompileScript(fileName);
+            PrintAssembly(assembly);
+        }
+        [Test]
+        public static void TestNewCompilingStandardLibrary()
+        {
+            var assembly = NewCompileStandardLibrary();
             PrintAssembly(assembly);
         }
         [Test]
@@ -189,6 +198,10 @@ namespace DSharpLanguage.Tests
         public static DSharpAssemblyBuilder CompileStandardLibrary()
         {
             return CompileProject("StandardLibrary", StandardLibraryFolder);
+        }
+        public static DSharpAssemblyBuilder NewCompileStandardLibrary()
+        {
+            return NewCompileProject("StandardLibrary", StandardLibraryFolder);
         }
         public static DSharpAssemblyBuilder CompileTestProject()
         {
@@ -512,6 +525,59 @@ namespace DSharpLanguage.Tests
             compiler.CompileTrees(scripts);
 
             return assembly;
+        }
+        private static DSharpAssemblyBuilder NewCompileProject(string name, string folder, params IDSharpAssembly[] dependencies)
+        {
+            List<DSharpSyntaxTree> scripts = [];
+
+            void ReadFiles(string folder)
+            {
+                foreach (var filePath in Directory.GetFiles(folder))
+                {
+                    if (!filePath.EndsWith(".cs"))
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        var parsedScript = DSharpParser.ParseFile(filePath);
+                        scripts.Add(parsedScript);
+                    }
+                    catch (Exception error)
+                    {
+                        throw new InvalidOperationException($"Unable to parse \"{filePath}\"", error);
+                    }
+                }
+                foreach (var innerFolder in Directory.GetDirectories(folder))
+                {
+                    ReadFiles(innerFolder);
+                }
+            }
+
+            ReadFiles(folder);
+
+            var compilation = DSharpCompilation.Create(name, scripts, dependencies);
+
+            Console.WriteLine("Compilation diagnostics:");
+            foreach (var d in compilation.GetDiagnostics())
+            {
+                Console.WriteLine(d.ToString());
+            }
+
+            var assemblyBuilder = new DSharpAssemblyBuilder(name);
+            assemblyBuilder.Dependencies.Main.AddRange(dependencies);
+
+            var emitter = new DSharpCompilationEmitter(compilation, assemblyBuilder);
+            emitter.Emit();
+
+            Console.WriteLine("Emitter diagnostics:");
+            foreach (var d in compilation.GetDiagnostics())
+            {
+                Console.WriteLine(d.ToString());
+            }
+
+            return assemblyBuilder;
         }
     }
 }

@@ -5,7 +5,7 @@
     /// </summary>
     public sealed class DSharpTypeParameterListNode(DSharpTokenNode open,
                                                     DSharpSeparatedListNode<DSharpTypeParameterNode> parameters,
-                                                    DSharpTokenNode close) 
+                                                    DSharpTokenNode close)
         : DSharpSyntaxNode(DSharpSyntaxKind.TypeParameterList)
     {
         public DSharpTokenNode OpenToken { get; } = open;

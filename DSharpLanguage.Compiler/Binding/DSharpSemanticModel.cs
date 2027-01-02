@@ -4,10 +4,7 @@ using DSharpLanguage.Compiler.Symbols;
 using DSharpLanguage.Compiler.Syntax;
 using DSharpLanguage.Compiler.Syntax.Nodes;
 using DSharpLanguage.Runtime;
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Text;
 
 namespace DSharpLanguage.Compiler.Binding
 {
@@ -24,6 +21,7 @@ namespace DSharpLanguage.Compiler.Binding
         private readonly Dictionary<DSharpSyntaxNode, DSharpBinder> _binders = [];
         private readonly Dictionary<DSharpExpressionNode, DSharpBindingResult> _expressions = [];
         private readonly DSharpCompilationBinder _root;
+        private readonly Dictionary<DSharpMethodSymbol, DSharpBoundMethodBody> _bodies = [];
 
         private Dictionary<DSharpTypeDeclarationNode, DSharpDeclarationKey> DeclarationKeys
         {
@@ -133,6 +131,38 @@ namespace DSharpLanguage.Compiler.Binding
         #endregion
 
         #region Binders
+        public DSharpBoundMethodBody BindMethodBody(DSharpMethodSymbol method)
+        {
+            if (_bodies.TryGetValue(method, out var cached))
+            {
+                return cached;
+            }
+            var syntax = method.Declaration?.Body ?? method.LocalDeclaration?.Body;
+            var binder = GetBinder(syntax ?? (DSharpSyntaxNode)method.DeclaringSyntaxReferences[0].Node);
+            binder.OwnState = new DSharpBindingState();
+            DSharpBoundBlockStatement block = syntax switch
+            {
+                DSharpBlockNode blockNode => binder.BindBlock(blockNode),
+                DSharpExpressionNode expression => new([new DSharpBoundReturnStatement(binder.Bind(expression), expression)], expression),
+                _ => new([], null)
+            };
+            var body = new DSharpBoundMethodBody(method, block, binder.State.Locals)
+            {
+                IsIterator = binder.State.HasYield
+            };
+            _bodies.Add(method, body);
+            foreach (var diagnostic in DSharpFlowAnalysis.Analyze(body))
+            {
+                Compilation.AddSymbolDiagnostic(diagnostic);
+            }
+            return body;
+        }
+
+        /// <summary>
+        /// Get bound expression node (bound tree access for emitter and tooling)
+        /// </summary>
+        public DSharpBoundExpression GetBoundExpression(DSharpExpressionNode node) => GetBinder(node).Bind(node);
+
         internal DSharpBinder GetBinder(DSharpSyntaxNode node)
         {
             if (_binders.TryGetValue(node, out var binder))

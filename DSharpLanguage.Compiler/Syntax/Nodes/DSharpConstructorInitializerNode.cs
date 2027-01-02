@@ -1,15 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DSharpLanguage.Compiler.Syntax.Nodes
+﻿namespace DSharpLanguage.Compiler.Syntax.Nodes
 {
     /// <summary>
     /// : this(args) / : base(args)
     /// </summary>
     public sealed class DSharpConstructorInitializerNode(DSharpTokenNode colon,
                                                          DSharpTokenNode thisOrBase,
-                                                         DSharpArgumentListNode arguments) 
+                                                         DSharpArgumentListNode arguments)
         : DSharpSyntaxNode(DSharpSyntaxKind.ConstructorInitializer)
     {
         public DSharpTokenNode ColonToken { get; } = colon;

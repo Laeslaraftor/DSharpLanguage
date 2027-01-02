@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DSharpLanguage.Compiler.Syntax.Nodes
+﻿namespace DSharpLanguage.Compiler.Syntax.Nodes
 {
     /// <summary>
     /// get / set / add / remove accessor
@@ -12,7 +8,7 @@ namespace DSharpLanguage.Compiler.Syntax.Nodes
                                                       DSharpTokenNode keyword,
                                                       DSharpTokenNode? arrow,
                                                       DSharpSyntaxNode? body,
-                                                      DSharpTokenNode semicolon) 
+                                                      DSharpTokenNode semicolon)
         : DSharpMemberDeclarationNode(DSharpSyntaxKind.AccessorDeclaration, attributes, modifiers)
     {
         public DSharpTokenNode Keyword { get; } = keyword;

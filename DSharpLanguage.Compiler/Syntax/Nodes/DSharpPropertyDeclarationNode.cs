@@ -12,7 +12,7 @@
                                                       DSharpExpressionNode? expressionBody,
                                                       DSharpTokenNode? equals,
                                                       DSharpExpressionNode? initializer,
-                                                      DSharpTokenNode semicolon) 
+                                                      DSharpTokenNode semicolon)
         : DSharpMemberDeclarationNode(DSharpSyntaxKind.PropertyDeclaration, attributes, modifiers)
     {
         public DSharpTypeNode Type { get; } = type;

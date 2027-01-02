@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DSharpLanguage.Compiler.Symbols
+﻿namespace DSharpLanguage.Compiler.Symbols
 {
     /// <summary>
     /// Unique key of type declaration: namespace + nested type chain + name + arity.

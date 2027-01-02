@@ -6,7 +6,7 @@
     public sealed class DSharpFieldDeclarationNode(DSharpSyntaxListNode<DSharpAttributeListNode> attributes,
                                                    DSharpSyntaxListNode<DSharpTokenNode> modifiers,
                                                    DSharpVariableDeclarationNode declaration,
-                                                   DSharpTokenNode semicolon) 
+                                                   DSharpTokenNode semicolon)
         : DSharpMemberDeclarationNode(DSharpSyntaxKind.FieldDeclaration, attributes, modifiers)
     {
         public DSharpVariableDeclarationNode Declaration { get; } = declaration;

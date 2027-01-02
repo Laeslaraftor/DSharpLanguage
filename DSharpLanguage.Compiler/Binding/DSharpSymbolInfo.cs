@@ -1,8 +1,5 @@
 ﻿using DSharpLanguage.Compiler.Symbols;
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Text;
 
 namespace DSharpLanguage.Compiler.Binding
 {

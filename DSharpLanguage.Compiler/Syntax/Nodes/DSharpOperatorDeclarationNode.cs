@@ -11,7 +11,7 @@
                                                       DSharpParameterListNode parameters,
                                                       DSharpTokenNode? arrow,
                                                       DSharpSyntaxNode? body,
-                                                      DSharpTokenNode semicolon) 
+                                                      DSharpTokenNode semicolon)
         : DSharpBaseMethodDeclarationNode(DSharpSyntaxKind.OperatorDeclaration, attributes, modifiers, parameters,
             new DSharpSyntaxListNode<DSharpWhereClauseNode>([]), arrow, body, semicolon)
     {

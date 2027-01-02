@@ -3,6 +3,7 @@ using DSharpLanguage.Compiler.Diagnostics;
 using DSharpLanguage.Compiler.Syntax;
 using DSharpLanguage.Runtime;
 using System.Collections.Immutable;
+using System.Diagnostics;
 
 namespace DSharpLanguage.Compiler.Symbols
 {
@@ -67,6 +68,32 @@ namespace DSharpLanguage.Compiler.Symbols
 #endif
         private DSharpNamedTypeSymbol? _scriptClass;
         private bool _scriptClassResolved;
+
+        public DSharpTypeSymbol GetNullable(DSharpTypeSymbol type)
+    => type.IsValueType && GetTypeByMetadataName("System.Nullable`1") is DSharpNamedTypeSymbol nullableType
+        ? nullableType.Construct(type) : type;
+
+        public DSharpTypeSymbol UnwrapNullable(DSharpTypeSymbol type)
+            => type is DSharpNamedTypeSymbol { SpecialType: DSharpSpecialType.System_Nullable_T, IsConstructed: true } nullable
+                ? nullable.TypeArguments[0] : type;
+
+        public DSharpTypeSymbol GetSpan(DSharpTypeSymbol elementType)
+            => GetTypeByMetadataName("System.Span`1") is DSharpNamedTypeSymbol span ? span.Construct(elementType) : GetArrayType(elementType);
+
+        /// <summary>
+        /// Element type of array, span or IEnumerable&lt;T&gt;
+        /// </summary>
+        public DSharpTypeSymbol? GetElementType(DSharpTypeSymbol type) => type switch
+        {
+            DSharpArrayTypeSymbol array => array.ElementType,
+            DSharpNamedTypeSymbol { IsConstructed: true } named when named.SpecialType is DSharpSpecialType.System_Array or DSharpSpecialType.None
+                => named.TypeArguments.Length == 1 ? named.TypeArguments[0] : null,
+            _ => null
+        };
+
+        public DSharpPropertySymbol? GetArrayIndexer(DSharpArrayTypeSymbol array)
+            => GetTypeByMetadataName("System.Array`1") is DSharpNamedTypeSymbol definition
+                ? definition.Construct(array.ElementType).GetProperty("Item") : null;
 
 
         private DSharpCompilation(string assemblyName, ImmutableArray<DSharpSyntaxTree> trees, ImmutableArray<IDSharpAssembly> references)
@@ -305,6 +332,7 @@ namespace DSharpLanguage.Compiler.Symbols
             builder.AddRange(Declarations.Diagnostics);
             foreach (var key in Declarations.Types.Keys)
             {
+                Debug.WriteLine(key);
                 builder.AddRange(GetDeclarationDiagnostics(GetOrCreateTypeSymbol(key)));
             }
             lock (_lock)
@@ -331,6 +359,7 @@ namespace DSharpLanguage.Compiler.Symbols
                     {
                         continue;
                     }
+                    
                     bool duplicate = left is DSharpMethodSymbol leftMethod && right is DSharpMethodSymbol rightMethod
                         ? leftMethod.HasSameSignature(rightMethod)
                         : left is not DSharpMethodSymbol;

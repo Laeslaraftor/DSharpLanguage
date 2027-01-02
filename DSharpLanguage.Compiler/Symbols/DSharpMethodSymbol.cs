@@ -1,11 +1,9 @@
-﻿using DSharpLanguage.Compiler;
-using DSharpLanguage.Compiler.Diagnostics;
+﻿using DSharpLanguage.Compiler.Diagnostics;
 using DSharpLanguage.Compiler.Lexer;
 using DSharpLanguage.Compiler.Symbols;
 using DSharpLanguage.Compiler.Syntax;
 using DSharpLanguage.Compiler.Syntax.Nodes;
 using System.Collections.Immutable;
-using System.Xml.Linq;
 
 /// <summary>
 /// Method symbol. Signature is resolved lazily, body is never touched here.

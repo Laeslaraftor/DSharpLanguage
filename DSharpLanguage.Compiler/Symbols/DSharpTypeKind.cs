@@ -3,13 +3,13 @@
     /// <summary>
     /// Kind of D# type
     /// </summary>
-    public enum DSharpTypeKind 
-    { 
-        Class, 
-        Struct, 
-        Interface, 
-        Enum, 
+    public enum DSharpTypeKind
+    {
+        Class,
+        Struct,
+        Interface,
+        Enum,
         Delegate,
-        Error 
+        Error
     }
 }

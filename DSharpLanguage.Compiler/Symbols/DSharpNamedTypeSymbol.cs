@@ -10,7 +10,7 @@ namespace DSharpLanguage.Compiler.Symbols
     /// Named type symbol. Merges partial declarations, lazily creates members (including nested types),
     /// resolves base types with cycle detection and can be constructed with type arguments
     /// </summary>
-    public sealed class DSharpNamedTypeSymbol : DSharpTypeSymbol
+    public class DSharpNamedTypeSymbol : DSharpTypeSymbol
     {
         public override DSharpSymbolKind Kind => DSharpSymbolKind.NamedType;
         public DSharpTypeKind TypeKind { get; }

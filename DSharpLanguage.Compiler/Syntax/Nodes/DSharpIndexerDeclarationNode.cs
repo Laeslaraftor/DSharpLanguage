@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DSharpLanguage.Compiler.Syntax.Nodes
+﻿namespace DSharpLanguage.Compiler.Syntax.Nodes
 {
     /// <summary>
     /// this[int index] { get; set; }
@@ -15,7 +11,7 @@ namespace DSharpLanguage.Compiler.Syntax.Nodes
                                                      DSharpAccessorListNode? accessors,
                                                      DSharpTokenNode? arrow,
                                                      DSharpExpressionNode? expressionBody,
-                                                     DSharpTokenNode semicolon) 
+                                                     DSharpTokenNode semicolon)
         : DSharpMemberDeclarationNode(DSharpSyntaxKind.IndexerDeclaration, attributes, modifiers)
     {
         public DSharpTypeNode Type { get; } = type;

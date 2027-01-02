@@ -17,7 +17,7 @@
                                                   DSharpTokenNode? openBrace,
                                                   DSharpSyntaxListNode<DSharpMemberDeclarationNode> members,
                                                   DSharpTokenNode? closeBrace,
-                                                  DSharpTokenNode? semicolon) 
+                                                  DSharpTokenNode? semicolon)
         : DSharpMemberDeclarationNode(kind, attributes, modifiers)
     {
         public DSharpTokenNode Keyword { get; } = keyword;

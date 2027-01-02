@@ -10,7 +10,7 @@
                                                        DSharpSyntaxListNode<DSharpUsingDirectiveNode> usings,
                                                        DSharpSyntaxListNode<DSharpMemberDeclarationNode> members,
                                                        DSharpTokenNode? closeBrace,
-                                                       DSharpTokenNode? semicolon) 
+                                                       DSharpTokenNode? semicolon)
         : DSharpMemberDeclarationNode(kind, new([]), new([]))
     {
         public DSharpTokenNode NamespaceKeyword { get; } = namespaceKeyword;

@@ -5,10 +5,10 @@
     /// </summary>
     public enum DSharpAccessibility : byte
     {
-        NotApplicable, 
+        NotApplicable,
         Private,
         ProtectedAndInternal,
-        Protected, 
+        Protected,
         Internal,
         ProtectedOrInternal,
         Public

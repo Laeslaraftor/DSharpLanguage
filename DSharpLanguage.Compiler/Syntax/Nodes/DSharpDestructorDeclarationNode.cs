@@ -9,7 +9,7 @@
                                                         DSharpTokenNode name,
                                                         DSharpParameterListNode parameters,
                                                         DSharpSyntaxNode? body,
-                                                        DSharpTokenNode semicolon) 
+                                                        DSharpTokenNode semicolon)
         : DSharpBaseMethodDeclarationNode(DSharpSyntaxKind.DestructorDeclaration, attributes, modifiers, parameters,
             new DSharpSyntaxListNode<DSharpWhereClauseNode>([]), null, body, semicolon)
     {

@@ -1,15 +1,11 @@
-﻿    using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DSharpLanguage.Compiler.Syntax.Nodes
+﻿namespace DSharpLanguage.Compiler.Syntax.Nodes
 {
     /// <summary>
     /// { get; set; } accessor list
     /// </summary>
     public sealed class DSharpAccessorListNode(DSharpTokenNode open,
                                                DSharpSyntaxListNode<DSharpAccessorDeclarationNode> accessors,
-                                               DSharpTokenNode close) 
+                                               DSharpTokenNode close)
         : DSharpSyntaxNode(DSharpSyntaxKind.AccessorList)
     {
         public DSharpTokenNode OpenBrace { get; } = open;

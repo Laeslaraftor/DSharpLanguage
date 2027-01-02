@@ -1,10 +1,8 @@
-﻿using DSharpLanguage.Compiler.Symbols;
+﻿using DSharpLanguage.Compiler.Diagnostics;
+using DSharpLanguage.Compiler.Symbols;
 using DSharpLanguage.Compiler.Syntax;
 using DSharpLanguage.Compiler.Syntax.Nodes;
-using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Text;
 
 namespace DSharpLanguage.Compiler.Binding
 {
@@ -39,6 +37,25 @@ namespace DSharpLanguage.Compiler.Binding
             }
             return null;
         }
+        /// <summary>
+        /// Declare local in this block and register it in body state
+        /// </summary>
+        public DSharpLocalSymbol DeclareLocal(string name, DSharpTypeSymbol type, DSharpSyntaxNode declaration)
+        {
+            if (LookupLocal(name, 0).Length > 0)
+            {
+                Compilation.AddSymbolDiagnostic(DSharpDiagnostics.Symbol.DuplicateMember(name, declaration.Span));
+            }
+            var local = new DSharpLocalSymbol(ContainingSymbol ?? Compilation.Assembly, tree, declaration, name, null, null)
+            {
+                ResolvedType = type
+            };
+            State.Locals.Add(local);
+            _declaredLocals.Add(local);
+            return local;
+        }
+
+        private readonly List<DSharpLocalSymbol> _declaredLocals = [];
 
         private ImmutableArray<DSharpSymbol> Locals
         {
@@ -76,6 +93,13 @@ namespace DSharpLanguage.Compiler.Binding
                     break;
                 case DSharpTypePatternNode { Designation: { } designation }:
                     locals.Add(new DSharpLocalSymbol(container, tree, designation, designation.ValueText, node is DSharpTypePatternNode pattern ? pattern.Type : null, null));
+                    break;
+                case DSharpForStatementNode forNode when forNode.Initializer is DSharpVariableDeclarationNode varDecl:
+                    foreach (var declarator in varDecl.Declarators.Nodes)
+                    {
+                        locals.Add(new DSharpLocalSymbol(container, tree, declarator,
+                            declarator.Name.ValueText, varDecl.Type, declarator.Initializer));
+                    }
                     break;
             }
             foreach (var child in node.ChildNodes)

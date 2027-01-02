@@ -1,7 +1,4 @@
 ﻿using DSharpLanguage.Compiler.Symbols;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DSharpLanguage.Compiler.Binding
 {
